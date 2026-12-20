@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1117" />
+  <meta name="description" content="Rastreador de hábitos gamificado baseado no Life Reset: XP, níveis, sequências e conquistas." />
+  <title>Life Reset — Rastreador de Hábitos</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="player">
+      <div class="avatar" id="avatar">🌱</div>
+      <div class="player-info">
+        <div class="player-title"><span id="playerTitle">Iniciante</span> · <strong>Nível <span id="level">1</span></strong></div>
+        <div class="xpbar" aria-label="Progresso de XP"><div class="xpfill" id="xpFill"></div></div>
+        <div class="xptext"><span id="xpText">0 / 100 XP</span></div>
+      </div>
+    </div>
+    <div class="stats-mini">
+      <div class="chip" title="Sequência atual">🔥 <span id="streak">0</span></div>
+      <div class="chip" title="Dia do reset">📅 <span id="resetDay">1</span>/<span id="resetLen">30</span></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOJE -->
+    <section id="tab-today" class="tab active">
+      <div class="daynav">
+        <button class="icon-btn" id="prevDay" aria-label="Dia anterior">‹</button>
+        <div class="daylabel">
+          <div id="dayName">Hoje</div>
+          <small id="dayDate"></small>
+        </div>
+        <button class="icon-btn" id="nextDay" aria-label="Próximo dia">›</button>
+      </div>
+
+      <div class="card daycard">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 120 120" class="ring">
+            <circle cx="60" cy="60" r="52" class="ring-bg" />
+            <circle cx="60" cy="60" r="52" class="ring-fg" id="ringFg" />
+          </svg>
+          <div class="ring-text"><span id="dayPct">0%</span><small id="dayXp">+0 XP</small></div>
+        </div>
+        <div class="daycard-info">
+          <p class="quote" id="quote"></p>
+          <p class="hint" id="dayHint">Complete todos os hábitos para um <strong>Dia Perfeito</strong> (+50% XP).</p>
+        </div>
+      </div>
+
+      <div id="habitGroups"></div>
+    </section>
+
+    <!-- PROGRESSO -->
+    <section id="tab-progress" class="tab">
+      <div class="card">
+        <h2>Reset de <span id="resetLen2">30</span> dias</h2>
+        <p class="muted" id="resetInfo"></p>
+        <div class="reset-grid" id="resetGrid"></div>
+        <div class="legend"><span class="lg l0"></span>0% <span class="lg l1"></span>&lt;50% <span class="lg l2"></span>&lt;80% <span class="lg l3"></span>≥80% <span class="lg l4"></span>100%</div>
+      </div>
+
+      <div class="card">
+        <h2>Atributos</h2>
+        <div id="attrs" class="attrs"></div>
+      </div>
+
+      <div class="card">
+        <h2>Estatísticas</h2>
+        <div class="statgrid" id="statgrid"></div>
+      </div>
+
+      <div class="card">
+        <h2>Últimos 7 dias</h2>
+        <div class="bars" id="weekBars"></div>
+      </div>
+
+      <div class="card">
+        <h2>Sequência por hábito</h2>
+        <div id="habitStreaks"></div>
+      </div>
+    </section>
+
+    <!-- CONQUISTAS -->
+    <section id="tab-achievements" class="tab">
+      <div class="card">
+        <h2>Conquistas <small class="muted" id="achCount"></small></h2>
+        <div class="achievements" id="achievements"></div>
+      </div>
+    </section>
+
+    <!-- VISÃO -->
+    <section id="tab-vision" class="tab">
+      <div class="card">
+        <h2>🌅 Visão</h2>
+        <p class="muted">Quem você quer ser? Descreva um dia ideal daqui a 3 anos. Essa é a vida pela qual você está jogando.</p>
+        <textarea id="vision" rows="6" placeholder="Acordo cedo e com energia, meu corpo é forte, trabalho no que amo..."></textarea>
+      </div>
+      <div class="card">
+        <h2>⛔ Anti-visão</h2>
+        <p class="muted">Como será sua vida se nada mudar? Seja brutalmente honesto. Essa é a vida da qual você está fugindo.</p>
+        <textarea id="antiVision" rows="6" placeholder="Continuo cansado, procrastinando, rolando o feed até de madrugada..."></textarea>
+      </div>
+      <div class="card">
+        <h2>🎯 Missão do reset</h2>
+        <p class="muted">Um objetivo concreto para os próximos dias.</p>
+        <input id="mission" type="text" placeholder="Ex.: Correr 5 km sem parar até o fim do reset" />
+      </div>
+      <div class="card">
+        <h2>📝 Diário de hoje</h2>
+        <p class="muted">Uma reflexão rápida: o que funcionou, o que não funcionou, o que ajustar amanhã.</p>
+        <textarea id="journal" rows="5" placeholder="Hoje eu..."></textarea>
+        <small class="muted" id="journalDate"></small>
+      </div>
+    </section>
+
+    <!-- CONFIG -->
+    <section id="tab-settings" class="tab">
+      <div class="card">
+        <h2>Hábitos</h2>
+        <div id="habitList"></div>
+        <form id="habitForm" class="habit-form">
+          <input id="hfIcon" type="text" maxlength="4" placeholder="🙂" aria-label="Ícone" />
+          <input id="hfName" type="text" placeholder="Novo hábito" required aria-label="Nome" />
+          <select id="hfAttr" aria-label="Pilar"></select>
+          <select id="hfXp" aria-label="Dificuldade">
+            <option value="10">Fácil · 10 XP</option>
+            <option value="20" selected>Médio · 20 XP</option>
+            <option value="30">Difícil · 30 XP</option>
+          </select>
+          <button class="btn primary" type="submit">Adicionar</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Reset</h2>
+        <label class="field">Data de início <input type="date" id="startDate" /></label>
+        <label class="field">Duração
+          <select id="resetLength">
+            <option value="7">7 dias</option>
+            <option value="21">21 dias</option>
+            <option value="30">30 dias</option>
+            <option value="66">66 dias</option>
+            <option value="90">90 dias</option>
+          </select>
+        </label>
+        <label class="field">Meta de dia bem-sucedido
+          <select id="successThreshold">
+            <option value="0.5">50% dos hábitos</option>
+            <option value="0.7">70% dos hábitos</option>
+            <option value="0.8">80% dos hábitos</option>
+            <option value="1">100% dos hábitos</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="card">
+        <h2>Dados</h2>
+        <p class="muted">Seus dados ficam salvos só neste navegador. Faça backup de vez em quando.</p>
+        <div class="row">
+          <button class="btn" id="exportBtn">⬇️ Exportar backup</button>
+          <label class="btn">⬆️ Importar backup<input type="file" id="importFile" accept="application/json" hidden /></label>
+          <button class="btn danger" id="resetBtn">🗑️ Apagar tudo</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button data-tab="today" class="active"><span>✅</span>Hoje</button>
+    <button data-tab="progress"><span>📈</span>Progresso</button>
+    <button data-tab="achievements"><span>🏆</span>Conquistas</button>
+    <button data-tab="vision"><span>🧭</span>Visão</button>
+    <button data-tab="settings"><span>⚙️</span>Config</button>
+  </nav>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <div id="confetti" class="confetti"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
