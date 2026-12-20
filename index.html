@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#0f1117" />
   <meta name="description" content="Rastreador de hábitos gamificado baseado no Life Reset: XP, níveis, sequências e conquistas." />
   <title>Life Reset — Rastreador de Hábitos</title>
+  <meta name="claude:search" content="Rastreador de hábitos gamificado no estilo RPG para um reset de vida de 30 dias. Marque hábitos diários de corpo, mente, alma e disciplina para ganhar XP, subir de nível, manter sequências e desbloquear conquistas. Tema escuro, com grade do desafio, atributos, visão e anti-visão e diário. Parecido com Habitica.">
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="style.css" />
@@ -162,7 +163,9 @@
         <h2>Dados</h2>
         <p class="muted">Seus dados ficam salvos só neste navegador. Faça backup de vez em quando.</p>
         <div class="row">
-          <button class="btn" id="exportBtn">⬇️ Exportar backup</button>
+          <button class="btn" id="copyBtn">📋 Copiar backup</button>
+          <button class="btn" id="pasteBtn">📥 Colar backup</button>
+          <button class="btn" id="exportBtn">⬇️ Baixar arquivo</button>
           <label class="btn">⬆️ Importar backup<input type="file" id="importFile" accept="application/json" hidden /></label>
           <button class="btn danger" id="resetBtn">🗑️ Apagar tudo</button>
         </div>

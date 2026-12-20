@@ -91,7 +91,28 @@
   }
 
   let state = load();
-  const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { /* armazenamento indisponível */ } };
+
+  // ---------- modal (substitui alert/confirm/prompt) ----------
+  function modal({ title, text = '', fields = [], ok = 'OK', cancel = 'Cancelar', danger = false, body = '' }) {
+    return new Promise((resolve) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'modal-back';
+      wrap.innerHTML = `<div class="modal" role="dialog" aria-modal="true">
+        <h3>${esc(title)}</h3>${text ? `<p>${esc(text)}</p>` : ''}${body}
+        ${fields.map((f, i) => `<label class="field">${esc(f.label)}<input id="mf${i}" type="text" value="${esc(f.value || '')}" maxlength="${f.max || 80}" /></label>`).join('')}
+        <div class="row end">${cancel ? `<button class="btn" data-r="0">${esc(cancel)}</button>` : ''}<button class="btn ${danger ? 'danger' : 'primary'}" data-r="1">${esc(ok)}</button></div>
+      </div>`;
+      const close = (r) => { wrap.remove(); resolve(r ? fields.map((_, i) => wrap.querySelector(`#mf${i}`).value) : null); };
+      wrap.addEventListener('click', (e) => {
+        if (e.target === wrap) return close(false);
+        const b = e.target.closest('[data-r]'); if (b) close(b.dataset.r === '1');
+      });
+      wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(false); if (e.key === 'Enter' && e.target.tagName === 'INPUT') close(true); });
+      document.body.appendChild(wrap);
+      (wrap.querySelector('input') || wrap.querySelector('[data-r="1"]')).focus();
+    });
+  }
   let viewDay = todayKey();
 
   // ---------- cálculos ----------
@@ -485,20 +506,20 @@
     });
 
     // editar / arquivar / excluir
-    $('#habitList').addEventListener('click', (e) => {
+    $('#habitList').addEventListener('click', async (e) => {
       const b = e.target.closest('button'); if (!b) return;
       const id = b.closest('.hl-row').dataset.id;
       const h = habitById(id); if (!h) return;
       if (b.dataset.act === 'edit') {
-        const name = prompt('Nome do hábito:', h.name);
-        if (name && name.trim()) h.name = name.trim();
-        const icon = prompt('Ícone (emoji):', h.icon);
-        if (icon && icon.trim()) h.icon = icon.trim();
+        const r = await modal({ title: 'Editar hábito', ok: 'Salvar', fields: [{ label: 'Nome', value: h.name }, { label: 'Ícone (emoji)', value: h.icon, max: 4 }] });
+        if (!r) return;
+        if (r[0].trim()) h.name = r[0].trim();
+        if (r[1].trim()) h.icon = r[1].trim();
       } else if (b.dataset.act === 'archive') {
         h.archived = !h.archived;
         h.archivedOn = h.archived ? todayKey() : undefined;
       } else if (b.dataset.act === 'delete') {
-        if (!confirm(`Excluir "${h.name}"? O XP ganho com ele será removido. Para manter o histórico, prefira arquivar.`)) return;
+        if (!await modal({ title: `Excluir "${h.name}"?`, text: 'O XP ganho com ele será removido. Para manter o histórico, prefira arquivar.', ok: 'Excluir', danger: true })) return;
         state.habits = state.habits.filter((x) => x.id !== id);
         for (const k of Object.keys(state.log)) {
           state.log[k] = state.log[k].filter((x) => x !== id);
@@ -520,23 +541,26 @@
       a.href = URL.createObjectURL(blob);
       a.download = `life-reset-backup-${todayKey()}.json`;
       a.click();
-      URL.revokeObjectURL(a.href);
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    $('#copyBtn').addEventListener('click', async () => {
+      const json = JSON.stringify(state);
+      try { await navigator.clipboard.writeText(json); toast('📋', 'Backup copiado', 'Cole num bloco de notas ou mande para você mesmo.'); }
+      catch { await modal({ title: 'Copie seu backup', text: 'Selecione e copie o texto abaixo.', cancel: '', ok: 'Fechar', body: `<textarea rows="6" readonly>${esc(json)}</textarea>` }); }
+    });
+    $('#pasteBtn').addEventListener('click', async () => {
+      const r = await modal({ title: 'Restaurar backup', text: 'Cole o texto do backup.', ok: 'Restaurar', fields: [{ label: 'Backup', max: 2000000 }] });
+      if (r) importText(r[0]);
     });
     $('#importFile').addEventListener('change', async (e) => {
       const file = e.target.files[0]; if (!file) return;
       try {
-        const data = JSON.parse(await file.text());
-        if (!Array.isArray(data.habits) || typeof data.log !== 'object') throw new Error('formato');
-        state = { ...freshState(), ...data };
-        save(); renderAll();
-        toast('✅', 'Backup importado', `${state.habits.length} hábitos carregados`);
-      } catch {
-        alert('Arquivo de backup inválido.');
-      }
+        importText(await file.text());
+      } catch { /* ignorado */ }
       e.target.value = '';
     });
-    $('#resetBtn').addEventListener('click', () => {
-      if (!confirm('Apagar TODOS os dados e começar do zero? Isso não pode ser desfeito.')) return;
+    $('#resetBtn').addEventListener('click', async () => {
+      if (!await modal({ title: 'Apagar tudo?', text: 'Todos os dados serão apagados e você começa do zero. Isso não pode ser desfeito.', ok: 'Apagar tudo', danger: true })) return;
       state = freshState(); viewDay = todayKey();
       save(); renderAll(); renderVision();
     });
@@ -545,6 +569,18 @@
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') renderAll();
     });
+  }
+
+  function importText(txt) {
+    try {
+      const data = JSON.parse(txt);
+      if (!Array.isArray(data.habits) || typeof data.log !== 'object') throw new Error('formato');
+      state = { ...freshState(), ...data };
+      save(); renderAll(); renderVision();
+      toast('✅', 'Backup importado', `${state.habits.length} hábitos carregados`);
+    } catch {
+      modal({ title: 'Backup inválido', text: 'Não consegui ler esse backup. Confira se copiou o texto inteiro.', cancel: '', ok: 'Fechar' });
+    }
   }
 
   bind();

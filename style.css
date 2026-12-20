@@ -237,3 +237,13 @@ textarea:focus, input:focus, select:focus { outline: 2px solid var(--accent); ou
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0s !important; transition: none !important; }
 }
+
+/* Modal */
+.modal-back { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.6); display: grid; place-items: center; padding: 16px; }
+.modal { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; width: min(100%, 420px); }
+.modal h3 { margin: 0 0 8px; }
+.modal p { color: var(--muted); font-size: .9rem; margin: 0 0 12px; }
+.modal textarea { margin-bottom: 12px; font-size: .8rem; }
+.row.end { justify-content: flex-end; }
+input, select, textarea { font-size: 16px; }
+.btn, .icon-btn, .tabbar button { min-height: 44px; }
