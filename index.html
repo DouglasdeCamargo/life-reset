@@ -86,6 +86,29 @@
       </div>
     </section>
 
+    <!-- TREINO -->
+    <section id="tab-training" class="tab">
+      <div class="card train-head">
+        <div>
+          <h2>Calistenia · 3 treinos por semana</h2>
+          <p class="muted">Faça o nível atual de cada exercício e marque quando bater a meta. Bateu 2 vezes seguidas, você avança.</p>
+          <div class="xpbar"><div class="xpfill" id="trainWeekFill"></div></div>
+          <small>Esta semana: <b id="trainWeek">0/3</b> · Total: <b id="trainTotal">0</b> treinos</small>
+        </div>
+      </div>
+      <div id="trainList"></div>
+      <button class="btn primary wide" id="finishWorkout">Concluir treino de hoje</button>
+      <div class="card done-card" id="workoutDone" hidden>✅ Treino de hoje concluído! Descanse amanhã e volte mais forte. <button class="btn" id="undoWorkout">Desfazer</button></div>
+      <div class="card">
+        <h2>Dicas de treino</h2>
+        <div id="trainTips" class="tips"></div>
+      </div>
+      <div class="card">
+        <h2>Últimos treinos</h2>
+        <div id="trainHistory"></div>
+      </div>
+    </section>
+
     <!-- CONQUISTAS -->
     <section id="tab-achievements" class="tab">
       <div class="card">
@@ -176,7 +199,8 @@
   <nav class="tabbar">
     <button data-tab="today" class="active"><span>✅</span>Hoje</button>
     <button data-tab="progress"><span>📈</span>Progresso</button>
-    <button data-tab="achievements"><span>🏆</span>Conquistas</button>
+    <button data-tab="training"><span>🏋️</span>Treino</button>
+    <button data-tab="achievements"><span>🏆</span>Troféus</button>
     <button data-tab="vision"><span>🧭</span>Visão</button>
     <button data-tab="settings"><span>⚙️</span>Config</button>
   </nav>

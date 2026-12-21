@@ -77,6 +77,8 @@
       journal: {},        // { 'YYYY-MM-DD': 'texto' }
       vision: '', antiVision: '', mission: '',
       unlocked: {},       // { achievementId: 'YYYY-MM-DD' }
+      training: { levels: {}, hits: {} }, // nível atual e metas seguidas por exercício
+      workouts: [],       // [{ date, results: { trilha: true/false } }]
     };
   }
 
@@ -151,7 +153,9 @@
         if (h && attrXp[h.attr] !== undefined) attrXp[h.attr] += h.xp;
       }
     }
-    return { xp, checks, perfectDays, successDays, attrXp };
+    const workouts = (state.workouts || []).length;
+    xp += workouts * WORKOUT_XP; attrXp.corpo += workouts * WORKOUT_XP;
+    return { xp, checks, perfectDays, successDays, attrXp, workouts };
   }
 
   // Nível L -> L+1 custa 100 * L XP
@@ -206,6 +210,10 @@
     { id: 'disc',     icon: '🗡️', name: 'Vontade de Ferro', desc: 'Disciplina nível 5',                   test: (t) => attrLevel(t.attrXp.disciplina).level >= 5 },
     { id: 'vision',   icon: '🧭', name: 'Clareza',          desc: 'Escreva sua visão e anti-visão',       test: () => state.vision.trim().length > 20 && state.antiVision.trim().length > 20 },
     { id: 'journal7', icon: '📖', name: 'Escritor',         desc: 'Escreva no diário em 7 dias',          test: () => Object.values(state.journal).filter((v) => v.trim()).length >= 7 },
+    { id: 'treino1',  icon: '🏋️', name: 'Primeiro Treino',  desc: 'Conclua seu primeiro treino de calistenia', test: (t) => t.workouts >= 1 },
+    { id: 'treino12', icon: '🦾', name: 'Um Mês de Treino', desc: 'Conclua 12 treinos',                   test: (t) => t.workouts >= 12 },
+    { id: 'pullup',   icon: '🧗', name: 'Primeira Barra',   desc: 'Chegue ao nível "Barra fixa"',       test: () => trackLevel('barra') >= 5 },
+    { id: 'pushup20', icon: '🤸', name: 'Peito de Aço',     desc: 'Chegue a 3 × 20 flexões',              test: () => trackLevel('flexao') >= 4 },
     { id: 'early',    icon: '🌅', name: 'Comeback',         desc: 'Volte após falhar um dia e faça um dia bem-sucedido', test: () => {
         const days = allLoggedDays();
         return days.some((d) => dayInfo(d).success && !dayInfo(addDays(d, -1)).success && days[0] < d);
@@ -407,7 +415,7 @@
   }
 
   function renderAll() {
-    renderHeader(); renderToday(); renderProgress(); renderAchievements(); renderSettings();
+    renderHeader(); renderToday(); renderProgress(); renderTraining(); renderAchievements(); renderSettings();
   }
 
   // ---------- lógica de jogo ----------
@@ -571,6 +579,168 @@
     });
   }
 
+  // ---------- treino de calistenia ----------
+  const WORKOUT_XP = 40;
+  const HITS_TO_ADVANCE = 2; // bater a meta em 2 treinos seguidos para avançar
+  const yt = (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+
+  // Cada trilha vai do mais fácil ao mais difícil. tip = dica de execução; q = busca de vídeos.
+  const TRACKS = [
+    { id: 'barra', icon: '🧗', name: 'Barra (puxar)', steps: [
+      { name: 'Pendurar na barra (dead hang)', target: '3 × 20–30 s', tip: 'Braços estendidos, ombros ativos (longe das orelhas). Constrói pegada e ombros saudáveis.', q: 'dead hang barra fixa como fazer' },
+      { name: 'Retração escapular na barra', target: '3 × 10', tip: 'Sem dobrar os cotovelos, puxe as escápulas para baixo e para trás. É o início de toda barra.', q: 'scapular pull up como fazer' },
+      { name: 'Remada australiana', target: '3 × 12', tip: 'Corpo reto como prancha, puxe o peito até a barra baixa ou mesa. Quanto mais deitado, mais difícil.', q: 'remada australiana calistenia como fazer' },
+      { name: 'Barra negativa', target: '3 × 5 (descida de 5 s)', tip: 'Suba com ajuda de um banco e desça devagar, controlando até estender os braços.', q: 'barra fixa negativa como fazer' },
+      { name: 'Barra com elástico ou ajuda', target: '3 × 8', tip: 'Use elástico no pé ou joelho. Diminua a ajuda conforme fica fácil.', q: 'barra fixa com elástico iniciante' },
+      { name: 'Barra fixa', target: '3 × 3–5', tip: 'Pegada pronada, queixo acima da barra, descida completa. Sem balanço.', q: 'como fazer barra fixa corretamente' },
+      { name: 'Barra fixa', target: '3 × 8', tip: 'Mantenha o core firme e pernas juntas. Descanse 2–3 min entre séries.', q: 'como aumentar repetições barra fixa' },
+      { name: 'Barra fixa', target: '3 × 12', tip: 'Varie a pegada (supinada, neutra, aberta) para trabalhar todo o dorso.', q: 'variações barra fixa calistenia' },
+      { name: 'Barra arqueiro', target: '3 × 5 por lado', tip: 'Um braço puxa, o outro fica estendido de apoio. Caminho para a barra de um braço.', q: 'archer pull up tutorial' },
+    ] },
+    { id: 'flexao', icon: '🤸', name: 'Flexão (empurrar)', steps: [
+      { name: 'Flexão na parede', target: '3 × 20', tip: 'Corpo reto, mãos na linha do peito. Foque em controlar a descida.', q: 'flexão na parede iniciante' },
+      { name: 'Flexão inclinada (banco/mesa)', target: '3 × 15', tip: 'Quanto mais baixa a superfície, mais difícil. Cotovelos a ~45° do corpo.', q: 'flexão inclinada como fazer' },
+      { name: 'Flexão com joelhos', target: '3 × 15', tip: 'Quadril alinhado com tronco e coxas, sem deixar o bumbum subir.', q: 'flexão com joelho apoiado forma correta' },
+      { name: 'Flexão completa', target: '3 × 10', tip: 'Peito quase no chão, corpo em prancha, glúteo e abdômen contraídos.', q: 'como fazer flexão corretamente' },
+      { name: 'Flexão completa', target: '3 × 20', tip: 'Ritmo constante: 2 s descendo, 1 s subindo.', q: 'como aumentar repetições flexão' },
+      { name: 'Flexão diamante', target: '3 × 12', tip: 'Mãos juntas formando um diamante. Mais tríceps.', q: 'flexão diamante como fazer' },
+      { name: 'Flexão declinada', target: '3 × 12', tip: 'Pés elevados num banco. Mais ombro e peito superior.', q: 'flexão declinada como fazer' },
+      { name: 'Flexão arqueiro', target: '3 × 6 por lado', tip: 'Desça para um lado com o outro braço estendido. Caminho para flexão de um braço.', q: 'archer push up tutorial' },
+      { name: 'Pike push-up', target: '3 × 10', tip: 'Quadril alto em V invertido, cabeça desce entre as mãos. Prepara para a parada de mão.', q: 'pike push up tutorial' },
+    ] },
+    { id: 'paralela', icon: '🪑', name: 'Paralelas (dips)', steps: [
+      { name: 'Mergulho no banco', target: '3 × 12', tip: 'Mãos no banco atrás de você, desça até 90° nos cotovelos. Ombros para baixo.', q: 'mergulho no banco tríceps como fazer' },
+      { name: 'Sustentação nas paralelas', target: '3 × 20 s', tip: 'Braços estendidos, ombros afastados das orelhas, corpo estável.', q: 'dip support hold tutorial' },
+      { name: 'Paralela negativa', target: '3 × 5 (descida de 5 s)', tip: 'Comece em cima e desça devagar até 90°.', q: 'negative dips tutorial' },
+      { name: 'Paralelas', target: '3 × 8', tip: 'Tronco levemente inclinado à frente, desça até o ombro ficar na linha do cotovelo.', q: 'como fazer paralelas dips corretamente' },
+      { name: 'Paralelas', target: '3 × 15', tip: 'Controle total, sem balanço. Depois disso, adicione peso numa mochila.', q: 'paralelas calistenia progressão' },
+    ] },
+    { id: 'pernas', icon: '🦵', name: 'Pernas', steps: [
+      { name: 'Agachamento livre', target: '3 × 20', tip: 'Pés na largura dos ombros, joelhos acompanham a ponta dos pés, coluna neutra.', q: 'agachamento livre forma correta' },
+      { name: 'Afundo (avanço)', target: '3 × 12 por perna', tip: 'Passo largo, joelho de trás quase toca o chão, tronco ereto.', q: 'afundo avanço como fazer' },
+      { name: 'Agachamento búlgaro', target: '3 × 10 por perna', tip: 'Pé de trás apoiado num banco. Desça controlando.', q: 'agachamento búlgaro como fazer' },
+      { name: 'Agachamento com salto', target: '3 × 12', tip: 'Aterrisse suave, absorvendo com os joelhos. Explosão e condicionamento.', q: 'agachamento com salto como fazer' },
+      { name: 'Pistol assistido', target: '3 × 6 por perna', tip: 'Segure num batente ou poste e agache numa perna só, com a outra estendida à frente.', q: 'pistol squat assistido progressão' },
+      { name: 'Pistol squat', target: '3 × 5 por perna', tip: 'Agachamento completo numa perna, sem apoio. Braços à frente para equilibrar.', q: 'pistol squat tutorial' },
+    ] },
+    { id: 'core', icon: '🧱', name: 'Abdômen e core', steps: [
+      { name: 'Prancha', target: '3 × 30 s', tip: 'Cotovelos sob os ombros, glúteo contraído, sem afundar o quadril.', q: 'prancha abdominal forma correta' },
+      { name: 'Prancha', target: '3 × 60 s', tip: 'Respire normalmente. Se ficar fácil, tire um pé do chão.', q: 'prancha abdominal variações' },
+      { name: 'Hollow body hold', target: '3 × 20 s', tip: 'Deitado, lombar colada no chão, braços e pernas estendidos fora do chão.', q: 'hollow body hold tutorial' },
+      { name: 'Elevação de joelhos na barra', target: '3 × 10', tip: 'Pendurado, suba os joelhos até o peito sem balançar.', q: 'elevação de joelhos na barra como fazer' },
+      { name: 'Elevação de pernas na barra', target: '3 × 10', tip: 'Pernas estendidas até 90° ou mais. Desça devagar.', q: 'hanging leg raise tutorial' },
+      { name: 'L-sit', target: '3 × 15 s', tip: 'No chão ou nas paralelas, sustente o corpo com as pernas estendidas à frente.', q: 'l sit tutorial progressão' },
+    ] },
+  ];
+
+  const TRAINING_TIPS = [
+    ['🔥 Aquecimento (5–10 min)', 'Polichinelos, rotação de ombros, punhos e quadril, e 1 série leve de cada exercício. Nunca comece frio.', 'aquecimento calistenia'],
+    ['📈 Como progredir', `Faça as séries do seu nível atual. Quando bater a meta em ${HITS_TO_ADVANCE} treinos seguidos, o app sobe você para o próximo passo. Se travar, volte um nível. Progresso lento é progresso.`, 'progressão calistenia iniciante'],
+    ['✅ Forma antes de quantidade', 'Uma repetição bem-feita vale mais que três roubadas. Amplitude completa e movimento controlado.', 'erros comuns calistenia'],
+    ['⏱️ Descanso entre séries', '1–2 min para exercícios mais fáceis e 2–3 min para barra e paralelas. Treine 3x por semana com um dia de folga entre os treinos.', 'descanso entre séries calistenia'],
+    ['😴 Recuperação', 'O músculo cresce no descanso: durma 7–9 h, beba água e coma proteína (ovos, frango, feijão, iogurte) em todas as refeições.', 'recuperação muscular sono'],
+    ['🩹 Dor x desconforto', 'Ardência no músculo é normal. Dor aguda em articulação (ombro, cotovelo, joelho) não: pare e volte um nível.', 'dor no ombro barra fixa'],
+  ];
+
+  function trainingState() {
+    if (!state.training) state.training = { levels: {}, hits: {} };
+    if (!state.workouts) state.workouts = [];
+    return state.training;
+  }
+  const trackLevel = (id) => Math.min(trainingState().levels[id] || 0, TRACKS.find((t) => t.id === id).steps.length - 1);
+
+  function weekStart(k) { const d = fromKey(k); const wd = (d.getDay() + 6) % 7; d.setDate(d.getDate() - wd); return toKey(d); }
+  function workoutsThisWeek() { const ws = weekStart(todayKey()); return (state.workouts || []).filter((w) => w.date >= ws).length; }
+  const todayWorkout = () => (state.workouts || []).find((w) => w.date === todayKey());
+  let sessionHits = {};
+
+  function renderTraining() {
+    trainingState();
+    const done = todayWorkout();
+    const week = workoutsThisWeek();
+    $('#trainWeek').textContent = `${week}/3`;
+    $('#trainTotal').textContent = state.workouts.length;
+    $('#trainWeekFill').style.width = `${Math.min(1, week / 3) * 100}%`;
+
+    $('#trainList').innerHTML = TRACKS.map((t) => {
+      const lv = trackLevel(t.id), st = t.steps[lv];
+      const hits = trainingState().hits[t.id] || 0;
+      const checked = done ? !!done.results?.[t.id] : !!sessionHits[t.id];
+      return `<div class="ex">
+        <div class="ex-top"><span class="ex-icon">${t.icon}</span>
+          <div class="ex-info"><small>${esc(t.name)} · nível ${lv + 1}/${t.steps.length}</small><b>${esc(st.name)}</b><span class="ex-target">${esc(st.target)}</span></div>
+          <div class="ex-lv"><button class="icon-btn sm" data-lv="-1" data-t="${t.id}" aria-label="Voltar nível" ${lv === 0 ? 'disabled' : ''}>−</button><button class="icon-btn sm" data-lv="1" data-t="${t.id}" aria-label="Avançar nível" ${lv === t.steps.length - 1 ? 'disabled' : ''}>+</button></div>
+        </div>
+        <div class="ex-steps">${t.steps.map((_, i) => `<i class="${i < lv ? 'past' : i === lv ? 'cur' : ''}"></i>`).join('')}</div>
+        <p class="ex-tip">💡 ${esc(st.tip)}</p>
+        <div class="ex-actions">
+          <label class="hit ${checked ? 'on' : ''}"><input type="checkbox" data-hit="${t.id}" ${checked ? 'checked' : ''} ${done ? 'disabled' : ''}/> Bati a meta ${hits ? `<small>(${hits}/${HITS_TO_ADVANCE})</small>` : ''}</label>
+          <a class="video" href="${yt(st.q)}" target="_blank" rel="noopener">▶ Vídeos</a>
+        </div>
+      </div>`;
+    }).join('');
+
+    $('#finishWorkout').hidden = !!done;
+    $('#workoutDone').hidden = !done;
+    $('#finishWorkout').textContent = `Concluir treino de hoje (+${WORKOUT_XP} XP)`;
+
+    const hist = [...state.workouts].reverse().slice(0, 8);
+    $('#trainHistory').innerHTML = hist.length
+      ? hist.map((w) => `<div class="hs-row"><span>${esc(fmtDate(w.date))}</span><span>${Object.values(w.results || {}).filter(Boolean).length}/${TRACKS.length} metas</span></div>`).join('')
+      : '<p class="muted">Nenhum treino ainda. O primeiro é o mais importante. 💪</p>';
+
+    $('#trainTips').innerHTML = TRAINING_TIPS.map(([t, d, q]) => `<details><summary>${esc(t)}</summary><p>${esc(d)}</p><a class="video" href="${yt(q)}" target="_blank" rel="noopener">▶ Vídeos sobre isso</a></details>`).join('');
+  }
+
+  function finishWorkout() {
+    if (todayWorkout()) return;
+    const tr = trainingState();
+    const beforeLevel = levelFromXp(totals().xp).level;
+    const results = {};
+    for (const t of TRACKS) {
+      const hit = !!sessionHits[t.id];
+      results[t.id] = hit;
+      tr.hits[t.id] = hit ? (tr.hits[t.id] || 0) + 1 : 0;
+      if (tr.hits[t.id] >= HITS_TO_ADVANCE && trackLevel(t.id) < t.steps.length - 1) {
+        tr.levels[t.id] = trackLevel(t.id) + 1;
+        tr.hits[t.id] = 0;
+        const nx = t.steps[tr.levels[t.id]];
+        toast(t.icon, `Nova progressão: ${nx.name}!`, `${t.name}: ${nx.target}`);
+      }
+    }
+    state.workouts.push({ date: todayKey(), results });
+    sessionHits = {};
+    confetti();
+    toast('🏋️', 'Treino concluído!', `+${WORKOUT_XP} XP em Corpo`);
+    const afterLevel = levelFromXp(totals().xp).level;
+    if (afterLevel > beforeLevel) { const [, title, av] = titleFor(afterLevel); toast(av, `Subiu para o nível ${afterLevel}!`, `Título: ${title}`); }
+    checkAchievements(); save(); renderAll();
+  }
+
+  function bindTraining() {
+    $('#trainList').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-lv]'); if (!b) return;
+      const t = TRACKS.find((x) => x.id === b.dataset.t);
+      const tr = trainingState();
+      tr.levels[t.id] = Math.max(0, Math.min(t.steps.length - 1, trackLevel(t.id) + Number(b.dataset.lv)));
+      tr.hits[t.id] = 0;
+      save(); renderTraining();
+    });
+    $('#trainList').addEventListener('change', (e) => {
+      const id = e.target.dataset.hit; if (!id) return;
+      sessionHits[id] = e.target.checked;
+      e.target.closest('.hit').classList.toggle('on', e.target.checked);
+    });
+    $('#finishWorkout').addEventListener('click', finishWorkout);
+    $('#undoWorkout').addEventListener('click', async () => {
+      const w = todayWorkout(); if (!w) return;
+      if (!await modal({ title: 'Desfazer treino de hoje?', text: 'O XP do treino será removido. Os níveis dos exercícios continuam como estão.', ok: 'Desfazer' })) return;
+      state.workouts = state.workouts.filter((x) => x !== w);
+      sessionHits = { ...w.results };
+      save(); renderAll();
+    });
+  }
+
   function importText(txt) {
     try {
       const data = JSON.parse(txt);
@@ -584,6 +754,7 @@
   }
 
   bind();
+  bindTraining();
   renderAll();
   renderVision();
   checkAchievements();

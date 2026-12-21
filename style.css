@@ -247,3 +247,31 @@ textarea:focus, input:focus, select:focus { outline: 2px solid var(--accent); ou
 .row.end { justify-content: flex-end; }
 input, select, textarea { font-size: 16px; }
 .btn, .icon-btn, .tabbar button { min-height: 44px; }
+
+/* Treino */
+.ex { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+.ex-top { display: flex; gap: 12px; align-items: center; }
+.ex-icon { font-size: 1.6rem; width: 34px; text-align: center; }
+.ex-info { flex: 1; min-width: 0; }
+.ex-info small { display: block; font-size: .75rem; }
+.ex-info b { display: block; }
+.ex-target { color: var(--gold); font-weight: 600; font-size: .9rem; }
+.ex-lv { display: flex; gap: 6px; }
+.icon-btn.sm { width: 44px; height: 44px; font-size: 1.1rem; }
+.ex-steps { display: flex; gap: 4px; margin: 10px 0 8px; }
+.ex-steps i { flex: 1; height: 5px; border-radius: 99px; background: var(--line); }
+.ex-steps i.past { background: var(--corpo); opacity: .55; }
+.ex-steps i.cur { background: var(--corpo); }
+.ex-tip { font-size: .85rem; color: var(--muted); margin: 0 0 10px; line-height: 1.45; }
+.ex-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hit { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-size: .9rem; }
+.hit input { width: 20px; height: 20px; accent-color: var(--accent2); }
+.hit.on { border-color: var(--accent2); background: color-mix(in srgb, var(--accent2) 12%, var(--card)); }
+.video { color: #ff6b6b; text-decoration: none; font-weight: 600; font-size: .9rem; min-height: 44px; display: inline-flex; align-items: center; padding: 0 6px; }
+.btn.wide { width: 100%; padding: 14px; margin: 4px 0 14px; font-size: 1rem; }
+.done-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-color: var(--accent2); }
+.tips details { border-bottom: 1px solid var(--line); padding: 4px 0; }
+.tips details:last-child { border: 0; }
+.tips summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.tips p { margin: 0 0 6px; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+.tabbar button { font-size: .66rem; }
