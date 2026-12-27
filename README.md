@@ -10,6 +10,11 @@ Um app de hábitos que transforma sua rotina num jogo, inspirado no conceito de 
 - **Sequências (streaks)**: um dia conta como bem-sucedido quando você atinge a meta (70% dos hábitos por padrão, configurável). Também há sequência por hábito.
 - **Grade do reset**: visual do seu desafio de 7/21/30/66/90 dias.
 - **20 conquistas** para desbloquear.
+- **Aba de treino com 4 programas**, cada um com progressão automática, dicas e links de vídeos:
+  - 🤸 **Calistenia**: barra, flexão, paralelas, pernas e abdômen, do iniciante ao avançado.
+  - 🏋️ **Academia**: treino A/B alternado; bateu a meta 2x seguidas, o app sobe a carga.
+  - 🏃 **Corrida**: da caminhada aos 10 km, alternando corrida e caminhada.
+  - ⚡ **Híbrido**: alterna dias de força (calistenia) e de corrida.
 - **Visão e anti-visão**: escreva quem você quer ser e a vida da qual está fugindo, além de uma missão do reset.
 - **Diário** diário de reflexão.
 - **Registro retroativo**: navegue para dias anteriores e marque o que esqueceu.

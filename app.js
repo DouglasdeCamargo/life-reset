@@ -210,9 +210,10 @@
     { id: 'disc',     icon: '🗡️', name: 'Vontade de Ferro', desc: 'Disciplina nível 5',                   test: (t) => attrLevel(t.attrXp.disciplina).level >= 5 },
     { id: 'vision',   icon: '🧭', name: 'Clareza',          desc: 'Escreva sua visão e anti-visão',       test: () => state.vision.trim().length > 20 && state.antiVision.trim().length > 20 },
     { id: 'journal7', icon: '📖', name: 'Escritor',         desc: 'Escreva no diário em 7 dias',          test: () => Object.values(state.journal).filter((v) => v.trim()).length >= 7 },
-    { id: 'treino1',  icon: '🏋️', name: 'Primeiro Treino',  desc: 'Conclua seu primeiro treino de calistenia', test: (t) => t.workouts >= 1 },
+    { id: 'treino1',  icon: '🏋️', name: 'Primeiro Treino',  desc: 'Conclua seu primeiro treino', test: (t) => t.workouts >= 1 },
     { id: 'treino12', icon: '🦾', name: 'Um Mês de Treino', desc: 'Conclua 12 treinos',                   test: (t) => t.workouts >= 12 },
     { id: 'pullup',   icon: '🧗', name: 'Primeira Barra',   desc: 'Chegue ao nível "Barra fixa"',       test: () => trackLevel('barra') >= 5 },
+    { id: 'run5k',    icon: '🏃', name: 'Primeiros 5 km',   desc: 'Corra 30 min sem parar (≈ 5 km)',     test: () => trackLevel('corrida') >= 9 },
     { id: 'pushup20', icon: '🤸', name: 'Peito de Aço',     desc: 'Chegue a 3 × 20 flexões',              test: () => trackLevel('flexao') >= 4 },
     { id: 'early',    icon: '🌅', name: 'Comeback',         desc: 'Volte após falhar um dia e faça um dia bem-sucedido', test: () => {
         const days = allLoggedDays();
@@ -579,7 +580,7 @@
     });
   }
 
-  // ---------- treino de calistenia ----------
+  // ---------- treinos: calistenia, academia, corrida e híbrido ----------
   const WORKOUT_XP = 40;
   const HITS_TO_ADVANCE = 2; // bater a meta em 2 treinos seguidos para avançar
   const yt = (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
@@ -633,52 +634,154 @@
     ] },
   ];
 
-  const TRAINING_TIPS = [
-    ['🔥 Aquecimento (5–10 min)', 'Polichinelos, rotação de ombros, punhos e quadril, e 1 série leve de cada exercício. Nunca comece frio.', 'aquecimento calistenia'],
-    ['📈 Como progredir', `Faça as séries do seu nível atual. Quando bater a meta em ${HITS_TO_ADVANCE} treinos seguidos, o app sobe você para o próximo passo. Se travar, volte um nível. Progresso lento é progresso.`, 'progressão calistenia iniciante'],
-    ['✅ Forma antes de quantidade', 'Uma repetição bem-feita vale mais que três roubadas. Amplitude completa e movimento controlado.', 'erros comuns calistenia'],
-    ['⏱️ Descanso entre séries', '1–2 min para exercícios mais fáceis e 2–3 min para barra e paralelas. Treine 3x por semana com um dia de folga entre os treinos.', 'descanso entre séries calistenia'],
-    ['😴 Recuperação', 'O músculo cresce no descanso: durma 7–9 h, beba água e coma proteína (ovos, frango, feijão, iogurte) em todas as refeições.', 'recuperação muscular sono'],
-    ['🩹 Dor x desconforto', 'Ardência no músculo é normal. Dor aguda em articulação (ombro, cotovelo, joelho) não: pare e volte um nível.', 'dor no ombro barra fixa'],
-  ];
+  // Corrida: progressão de caminhada/corrida até 10 km
+  TRACKS.push({ id: 'corrida', icon: '🏃', name: 'Corrida', steps: [
+    { name: 'Caminhada rápida', target: '30 min', tip: 'Passo firme, braços acompanhando. Constrói a base sem impacto.', q: 'caminhada rápida para iniciantes' },
+    { name: 'Corre 1 min / anda 2 min', target: '8 ciclos (24 min)', tip: 'Corra num ritmo em que você ainda consegue conversar. Devagar mesmo!', q: 'corrida intervalada iniciante caminhada' },
+    { name: 'Corre 2 min / anda 1 min', target: '8 ciclos (24 min)', tip: 'Passadas curtas, pisando embaixo do corpo, não lá na frente.', q: 'como correr corretamente pisada' },
+    { name: 'Corre 3 min / anda 1 min', target: '6 ciclos (24 min)', tip: 'Respire pelo nariz e pela boca, ritmado. Se ficou sem fôlego, diminua o ritmo.', q: 'respiração na corrida iniciante' },
+    { name: 'Corre 5 min / anda 1 min', target: '4 ciclos (24 min)', tip: 'Postura alta, olhar à frente, ombros relaxados.', q: 'postura na corrida' },
+    { name: 'Corre 8 min / anda 1 min', target: '3 ciclos (27 min)', tip: 'Hidrate-se antes e depois. Em dias quentes, corra cedo.', q: 'hidratação corrida' },
+    { name: 'Correr sem parar', target: '15 min', tip: 'Primeira corrida contínua! O ritmo não importa, o importante é não parar.', q: 'como correr sem parar iniciante' },
+    { name: 'Correr sem parar', target: '20 min', tip: 'Se a canela doer, volte um nível e alterne com dias de bicicleta ou caminhada.', q: 'canelite corrida como evitar' },
+    { name: 'Correr sem parar', target: '30 min (≈ 5 km)', tip: 'Você está correndo 5 km! Aumente no máximo 10% de volume por semana.', q: 'primeiros 5 km corrida dicas' },
+    { name: '5 km mais rápido', target: '5 km abaixo de 30 min', tip: 'Uma vez por semana, termine os últimos 1 km um pouco mais forte.', q: 'como melhorar tempo 5 km' },
+    { name: 'Intervalado', target: '6 × 400 m forte / 2 min leve', tip: 'Aqueça 10 min antes. Os tiros devem ser fortes, mas sustentáveis até o último.', q: 'treino intervalado 400 metros' },
+    { name: 'Corrida longa', target: '8 km', tip: 'Ritmo confortável, de conversa. A corrida longa constrói resistência.', q: 'corrida longa ritmo leve' },
+    { name: 'Corrida longa', target: '10 km', tip: 'Meta clássica! Que tal se inscrever numa prova de 10 km?', q: 'como correr 10 km primeira vez' },
+  ] });
+
+  // Academia: progressão por carga (bateu a meta 2x → aumenta o peso)
+  const LOAD = (id, icon, name, target, start, inc, tip, q) => ({ id, icon, name, type: 'load', target, start, inc, tip, q });
+  TRACKS.push(
+    LOAD('agachamento', '🦵', 'Agachamento livre', '3 × 8–10', 20, 5, 'Barra nas costas (trapézio), pés na largura dos ombros, desça até a coxa ficar paralela ao chão. Joelhos acompanham a ponta dos pés.', 'agachamento livre com barra técnica'),
+    LOAD('supino', '🏋️', 'Supino reto', '3 × 8–10', 20, 2.5, 'Escápulas juntas e apoiadas no banco, pés firmes no chão. Barra desce até o meio do peito, cotovelos a ~45°.', 'supino reto técnica correta'),
+    LOAD('desenvolvimento', '🙆', 'Desenvolvimento (ombro)', '3 × 8–10', 10, 2.5, 'Com barra ou halteres, em pé ou sentado. Abdômen firme, empurre acima da cabeça sem arquear a lombar.', 'desenvolvimento ombro técnica'),
+    LOAD('triceps', '💪', 'Tríceps na polia', '3 × 12', 10, 2.5, 'Cotovelos colados ao corpo, só o antebraço se move. Estenda tudo no final.', 'tríceps na polia técnica'),
+    LOAD('terra', '🏗️', 'Levantamento terra romeno', '3 × 8', 20, 5, 'Joelhos levemente dobrados, leve o quadril para trás com a coluna reta. A barra desliza rente às pernas.', 'levantamento terra romeno técnica'),
+    LOAD('puxada', '🧗', 'Puxada frontal', '3 × 10', 25, 5, 'Peito aberto, puxe a barra até a parte de cima do peito, levando os cotovelos para baixo.', 'puxada frontal técnica correta'),
+    LOAD('remada', '🚣', 'Remada (curvada ou baixa)', '3 × 10', 20, 2.5, 'Coluna neutra, puxe em direção ao umbigo juntando as escápulas. Sem dar tranco.', 'remada curvada técnica'),
+    LOAD('rosca', '💪', 'Rosca direta', '3 × 12', 10, 2.5, 'Cotovelos parados ao lado do corpo, sem balançar o tronco. Desça devagar.', 'rosca direta técnica correta'),
+  );
+
+  const PROGRAMS = {
+    calistenia: { name: 'Calistenia', icon: '🤸', goal: 3, desc: 'Só com o peso do corpo: barra, flexão, paralelas, pernas e abdômen. Dá para treinar em casa ou na praça.',
+      days: [{ name: 'Corpo todo', tracks: ['barra', 'flexao', 'paralela', 'pernas', 'core'] }] },
+    academia: { name: 'Academia', icon: '🏋️', goal: 3, desc: 'Musculação alternando treino A e B. Bateu a meta de repetições em 2 treinos seguidos, o app sobe a carga.',
+      days: [
+        { name: 'Treino A · empurrar e pernas', tracks: ['agachamento', 'supino', 'desenvolvimento', 'triceps', 'core'] },
+        { name: 'Treino B · puxar e posterior', tracks: ['terra', 'puxada', 'remada', 'rosca', 'core'] },
+      ] },
+    corrida: { name: 'Corrida', icon: '🏃', goal: 3, desc: 'Do zero aos 10 km, alternando corrida e caminhada até correr sem parar. Inclui abdômen para proteger a lombar.',
+      days: [{ name: 'Corrida', tracks: ['corrida', 'core'] }] },
+    hibrido: { name: 'Híbrido', icon: '⚡', goal: 4, desc: 'Força e resistência: alterna dias de calistenia com dias de corrida.',
+      days: [
+        { name: 'Dia de força', tracks: ['barra', 'flexao', 'pernas', 'core'] },
+        { name: 'Dia de corrida', tracks: ['corrida', 'core'] },
+      ] },
+  };
+
+  const TIPS = {
+    geral: [
+      ['🔥 Aquecimento (5–10 min)', 'Polichinelos, rotação de ombros, punhos e quadril, e uma série leve do primeiro exercício. Nunca comece frio.', 'aquecimento antes do treino'],
+      ['📈 Como progredir', `Marque "Bati a meta" quando completar todas as séries. Bateu em ${HITS_TO_ADVANCE} treinos seguidos, o app sobe o nível ou a carga. Travou? Use o botão − e volte um passo.`, 'sobrecarga progressiva explicação'],
+      ['😴 Recuperação', 'O corpo melhora no descanso: durma 7–9 h, beba água e coma proteína (ovos, frango, feijão, iogurte) em todas as refeições.', 'recuperação muscular sono'],
+      ['🩹 Dor x desconforto', 'Ardência no músculo é normal. Dor aguda em articulação (ombro, cotovelo, joelho) não é: pare e volte um nível.', 'diferença dor muscular e lesão'],
+    ],
+    calistenia: [
+      ['✅ Forma antes de quantidade', 'Uma repetição bem-feita vale mais que três roubadas. Amplitude completa e movimento controlado.', 'erros comuns calistenia'],
+      ['⏱️ Descanso entre séries', '1–2 min nos exercícios fáceis e 2–3 min em barra e paralelas. Um dia de folga entre os treinos.', 'descanso entre séries calistenia'],
+    ],
+    academia: [
+      ['⚖️ Escolhendo a carga', 'Comece leve para aprender a técnica. A carga certa é aquela em que as últimas 2 repetições são difíceis, mas saem com boa forma.', 'como escolher a carga na musculação'],
+      ['⏱️ Descanso entre séries', '2–3 min nos exercícios grandes (agachamento, supino, terra) e 1–2 min nos menores.', 'tempo de descanso musculação'],
+      ['🙋 Peça ajuda', 'Na dúvida sobre um aparelho ou técnica, peça ao professor da academia. Para supino pesado, use alguém de apoio.', 'musculação para iniciantes primeiro dia'],
+    ],
+    corrida: [
+      ['👟 Ritmo de conversa', 'Quase todas as corridas devem ser leves, num ritmo em que você consegue falar frases inteiras. Velocidade vem com o tempo.', 'correr devagar para melhorar'],
+      ['📏 Regra dos 10%', 'Não aumente o volume semanal em mais de 10%. É assim que se evitam canelite e dor no joelho.', 'como evitar lesão na corrida'],
+      ['🥿 Tênis', 'Use um tênis confortável de corrida e troque a cada 600–800 km.', 'como escolher tênis de corrida'],
+    ],
+  };
+  TIPS.hibrido = [...TIPS.calistenia.slice(0, 1), ...TIPS.corrida.slice(0, 2)];
 
   function trainingState() {
-    if (!state.training) state.training = { levels: {}, hits: {} };
+    if (!state.training) state.training = {};
+    const tr = state.training;
+    tr.levels ||= {}; tr.hits ||= {}; tr.loads ||= {};
+    if (!PROGRAMS[tr.program]) tr.program = 'calistenia';
     if (!state.workouts) state.workouts = [];
-    return state.training;
+    return tr;
   }
-  const trackLevel = (id) => Math.min(trainingState().levels[id] || 0, TRACKS.find((t) => t.id === id).steps.length - 1);
+  const trackById = (id) => TRACKS.find((t) => t.id === id);
+  const trackLevel = (id) => Math.min(trainingState().levels[id] || 0, (trackById(id).steps?.length || 1) - 1);
+  const trackLoad = (id) => trainingState().loads[id] ?? trackById(id).start;
+  const kg = (n) => `${String(n).replace('.', ',')} kg`;
 
   function weekStart(k) { const d = fromKey(k); const wd = (d.getDay() + 6) % 7; d.setDate(d.getDate() - wd); return toKey(d); }
-  function workoutsThisWeek() { const ws = weekStart(todayKey()); return (state.workouts || []).filter((w) => w.date >= ws).length; }
+  function workoutsThisWeek() { const ws = weekStart(todayKey()); return state.workouts.filter((w) => w.date >= ws).length; }
   const todayWorkout = () => (state.workouts || []).find((w) => w.date === todayKey());
   let sessionHits = {};
+  let dayOverride = null;
+
+  // Qual dia do programa é hoje (alterna A/B pelo número de treinos feitos nesse programa)
+  function currentDay() {
+    const tr = trainingState(), p = PROGRAMS[tr.program];
+    const done = todayWorkout();
+    if (done && done.program === tr.program && done.day != null) return done.day;
+    if (dayOverride != null) return dayOverride % p.days.length;
+    return state.workouts.filter((w) => (w.program || 'calistenia') === tr.program).length % p.days.length;
+  }
+
+  function exerciseCard(t, done) {
+    const hits = trainingState().hits[t.id] || 0;
+    const checked = done ? !!done.results?.[t.id] : !!sessionHits[t.id];
+    const isLoad = t.type === 'load';
+    let info, ctrl, steps = '', tip, q;
+    if (isLoad) {
+      info = `<small>Academia · carga</small><b>${esc(t.name)}</b><span class="ex-target">${esc(t.target)} · ${kg(trackLoad(t.id))}</span>`;
+      ctrl = `<button class="icon-btn sm" data-load="-1" data-t="${t.id}" aria-label="Diminuir carga">−</button><button class="icon-btn sm" data-load="1" data-t="${t.id}" aria-label="Aumentar carga">+</button>`;
+      tip = t.tip; q = t.q;
+    } else {
+      const lv = trackLevel(t.id), st = t.steps[lv];
+      info = `<small>${esc(t.name)} · nível ${lv + 1}/${t.steps.length}</small><b>${esc(st.name)}</b><span class="ex-target">${esc(st.target)}</span>`;
+      ctrl = `<button class="icon-btn sm" data-lv="-1" data-t="${t.id}" aria-label="Voltar nível" ${lv === 0 ? 'disabled' : ''}>−</button><button class="icon-btn sm" data-lv="1" data-t="${t.id}" aria-label="Avançar nível" ${lv === t.steps.length - 1 ? 'disabled' : ''}>+</button>`;
+      steps = `<div class="ex-steps">${t.steps.map((_, i) => `<i class="${i < lv ? 'past' : i === lv ? 'cur' : ''}"></i>`).join('')}</div>`;
+      tip = st.tip; q = st.q;
+    }
+    const next = isLoad ? ` → +${kg(t.inc)}` : '';
+    return `<div class="ex">
+      <div class="ex-top"><span class="ex-icon">${t.icon}</span><div class="ex-info">${info}</div><div class="ex-lv">${ctrl}</div></div>
+      ${steps || '<div class="ex-steps"></div>'}
+      <p class="ex-tip">💡 ${esc(tip)}</p>
+      <div class="ex-actions">
+        <label class="hit ${checked ? 'on' : ''}"><input type="checkbox" data-hit="${t.id}" ${checked ? 'checked' : ''} ${done ? 'disabled' : ''}/> Bati a meta ${hits ? `<small>(${hits}/${HITS_TO_ADVANCE}${next})</small>` : ''}</label>
+        <a class="video" href="${yt(q)}" target="_blank" rel="noopener">▶ Vídeos</a>
+      </div>
+    </div>`;
+  }
 
   function renderTraining() {
-    trainingState();
+    const tr = trainingState(), p = PROGRAMS[tr.program];
     const done = todayWorkout();
     const week = workoutsThisWeek();
-    $('#trainWeek').textContent = `${week}/3`;
-    $('#trainTotal').textContent = state.workouts.length;
-    $('#trainWeekFill').style.width = `${Math.min(1, week / 3) * 100}%`;
 
-    $('#trainList').innerHTML = TRACKS.map((t) => {
-      const lv = trackLevel(t.id), st = t.steps[lv];
-      const hits = trainingState().hits[t.id] || 0;
-      const checked = done ? !!done.results?.[t.id] : !!sessionHits[t.id];
-      return `<div class="ex">
-        <div class="ex-top"><span class="ex-icon">${t.icon}</span>
-          <div class="ex-info"><small>${esc(t.name)} · nível ${lv + 1}/${t.steps.length}</small><b>${esc(st.name)}</b><span class="ex-target">${esc(st.target)}</span></div>
-          <div class="ex-lv"><button class="icon-btn sm" data-lv="-1" data-t="${t.id}" aria-label="Voltar nível" ${lv === 0 ? 'disabled' : ''}>−</button><button class="icon-btn sm" data-lv="1" data-t="${t.id}" aria-label="Avançar nível" ${lv === t.steps.length - 1 ? 'disabled' : ''}>+</button></div>
-        </div>
-        <div class="ex-steps">${t.steps.map((_, i) => `<i class="${i < lv ? 'past' : i === lv ? 'cur' : ''}"></i>`).join('')}</div>
-        <p class="ex-tip">💡 ${esc(st.tip)}</p>
-        <div class="ex-actions">
-          <label class="hit ${checked ? 'on' : ''}"><input type="checkbox" data-hit="${t.id}" ${checked ? 'checked' : ''} ${done ? 'disabled' : ''}/> Bati a meta ${hits ? `<small>(${hits}/${HITS_TO_ADVANCE})</small>` : ''}</label>
-          <a class="video" href="${yt(st.q)}" target="_blank" rel="noopener">▶ Vídeos</a>
-        </div>
-      </div>`;
-    }).join('');
+    $('#programPick').innerHTML = Object.entries(PROGRAMS).map(([id, x]) =>
+      `<button class="prog ${id === tr.program ? 'on' : ''}" data-prog="${id}" aria-pressed="${id === tr.program}"><span>${x.icon}</span>${x.name}</button>`).join('');
+    $('#programTitle').textContent = `${p.icon} ${p.name} · ${p.goal} treinos por semana`;
+    $('#programDesc').textContent = p.desc;
+    $('#trainWeek').textContent = `${week}/${p.goal}`;
+    $('#trainTotal').textContent = state.workouts.length;
+    $('#trainWeekFill').style.width = `${Math.min(1, week / p.goal) * 100}%`;
+
+    // treino de hoje feito em outro programa: mostra o que foi feito
+    const dayIdx = currentDay();
+    const doneOther = done && (done.program || 'calistenia') !== tr.program;
+    const dp = doneOther ? PROGRAMS[done.program || 'calistenia'] : p;
+    const day = dp.days[doneOther ? (done.day || 0) : dayIdx];
+    $('#dayTitle').textContent = `Hoje: ${day.name}${doneOther ? ` (${dp.name})` : ''}`;
+    $('#switchDay').hidden = !!done || p.days.length < 2;
+    $('#trainList').innerHTML = day.tracks.map((id) => exerciseCard(trackById(id), done)).join('');
 
     $('#finishWorkout').hidden = !!done;
     $('#workoutDone').hidden = !done;
@@ -686,30 +789,41 @@
 
     const hist = [...state.workouts].reverse().slice(0, 8);
     $('#trainHistory').innerHTML = hist.length
-      ? hist.map((w) => `<div class="hs-row"><span>${esc(fmtDate(w.date))}</span><span>${Object.values(w.results || {}).filter(Boolean).length}/${TRACKS.length} metas</span></div>`).join('')
+      ? hist.map((w) => {
+          const wp = PROGRAMS[w.program || 'calistenia'];
+          const wd = wp.days[w.day || 0];
+          const r = Object.values(w.results || {});
+          return `<div class="hs-row"><span>${wp.icon} ${esc(fmtDate(w.date))}<small class="muted"> · ${esc(wd.name)}</small></span><span>${r.filter(Boolean).length}/${r.length} metas</span></div>`;
+        }).join('')
       : '<p class="muted">Nenhum treino ainda. O primeiro é o mais importante. 💪</p>';
 
-    $('#trainTips').innerHTML = TRAINING_TIPS.map(([t, d, q]) => `<details><summary>${esc(t)}</summary><p>${esc(d)}</p><a class="video" href="${yt(q)}" target="_blank" rel="noopener">▶ Vídeos sobre isso</a></details>`).join('');
+    $('#trainTips').innerHTML = [...TIPS.geral, ...TIPS[tr.program]].map(([t, d, q]) =>
+      `<details><summary>${esc(t)}</summary><p>${esc(d)}</p><a class="video" href="${yt(q)}" target="_blank" rel="noopener">▶ Vídeos sobre isso</a></details>`).join('');
   }
 
   function finishWorkout() {
     if (todayWorkout()) return;
-    const tr = trainingState();
+    const tr = trainingState(), p = PROGRAMS[tr.program];
+    const dayIdx = currentDay();
     const beforeLevel = levelFromXp(totals().xp).level;
     const results = {};
-    for (const t of TRACKS) {
-      const hit = !!sessionHits[t.id];
-      results[t.id] = hit;
-      tr.hits[t.id] = hit ? (tr.hits[t.id] || 0) + 1 : 0;
-      if (tr.hits[t.id] >= HITS_TO_ADVANCE && trackLevel(t.id) < t.steps.length - 1) {
-        tr.levels[t.id] = trackLevel(t.id) + 1;
-        tr.hits[t.id] = 0;
-        const nx = t.steps[tr.levels[t.id]];
+    for (const id of p.days[dayIdx].tracks) {
+      const t = trackById(id);
+      const hit = !!sessionHits[id];
+      results[id] = hit;
+      tr.hits[id] = hit ? (tr.hits[id] || 0) + 1 : 0;
+      if (tr.hits[id] < HITS_TO_ADVANCE) continue;
+      if (t.type === 'load') {
+        tr.loads[id] = trackLoad(id) + t.inc; tr.hits[id] = 0;
+        toast(t.icon, `Suba a carga: ${kg(tr.loads[id])}!`, `${t.name}: ${t.target}`);
+      } else if (trackLevel(id) < t.steps.length - 1) {
+        tr.levels[id] = trackLevel(id) + 1; tr.hits[id] = 0;
+        const nx = t.steps[tr.levels[id]];
         toast(t.icon, `Nova progressão: ${nx.name}!`, `${t.name}: ${nx.target}`);
       }
     }
-    state.workouts.push({ date: todayKey(), results });
-    sessionHits = {};
+    state.workouts.push({ date: todayKey(), program: tr.program, day: dayIdx, results });
+    sessionHits = {}; dayOverride = null;
     confetti();
     toast('🏋️', 'Treino concluído!', `+${WORKOUT_XP} XP em Corpo`);
     const afterLevel = levelFromXp(totals().xp).level;
@@ -718,11 +832,21 @@
   }
 
   function bindTraining() {
+    $('#programPick').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-prog]'); if (!b) return;
+      trainingState().program = b.dataset.prog;
+      sessionHits = {}; dayOverride = null;
+      save(); renderTraining();
+    });
+    $('#switchDay').addEventListener('click', () => {
+      dayOverride = currentDay() + 1; sessionHits = {};
+      renderTraining();
+    });
     $('#trainList').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-lv]'); if (!b) return;
-      const t = TRACKS.find((x) => x.id === b.dataset.t);
-      const tr = trainingState();
-      tr.levels[t.id] = Math.max(0, Math.min(t.steps.length - 1, trackLevel(t.id) + Number(b.dataset.lv)));
+      const b = e.target.closest('[data-lv],[data-load]'); if (!b) return;
+      const t = trackById(b.dataset.t), tr = trainingState();
+      if (b.dataset.load) tr.loads[t.id] = Math.max(0, trackLoad(t.id) + Number(b.dataset.load) * t.inc);
+      else tr.levels[t.id] = Math.max(0, Math.min(t.steps.length - 1, trackLevel(t.id) + Number(b.dataset.lv)));
       tr.hits[t.id] = 0;
       save(); renderTraining();
     });
@@ -734,9 +858,9 @@
     $('#finishWorkout').addEventListener('click', finishWorkout);
     $('#undoWorkout').addEventListener('click', async () => {
       const w = todayWorkout(); if (!w) return;
-      if (!await modal({ title: 'Desfazer treino de hoje?', text: 'O XP do treino será removido. Os níveis dos exercícios continuam como estão.', ok: 'Desfazer' })) return;
+      if (!await modal({ title: 'Desfazer treino de hoje?', text: 'O XP do treino será removido. Os níveis e cargas continuam como estão.', ok: 'Desfazer' })) return;
       state.workouts = state.workouts.filter((x) => x !== w);
-      sessionHits = { ...w.results };
+      if ((w.program || 'calistenia') === trainingState().program) { sessionHits = { ...w.results }; dayOverride = w.day || 0; }
       save(); renderAll();
     });
   }
