@@ -5,6 +5,7 @@ Um app de hábitos que transforma sua rotina num jogo, inspirado no conceito de 
 ## ✨ Recursos
 
 - **XP e níveis**: cada hábito vale XP (fácil 10 · médio 20 · difícil 30). Suba de nível e ganhe títulos: Iniciante → Aprendiz → Disciplinado → Guerreiro → Veterano → Mestre → Lenda → Transcendido.
+- **Hábitos com contador** 🔁: leu 30 páginas em vez de 10? Marque 3 vezes e ganhe 3x o XP. Dá para ligar em qualquer hábito.
 - **Dia Perfeito**: complete todos os hábitos do dia e ganhe **+50% de XP** (com confete 🎉).
 - **4 pilares/atributos de RPG**: 💪 Corpo, 🧠 Mente, 🧘 Alma e ⚔️ Disciplina, cada um com nível próprio.
 - **Sequências (streaks)**: um dia conta como bem-sucedido quando você atinge a meta (70% dos hábitos por padrão, configurável). Também há sequência por hábito.

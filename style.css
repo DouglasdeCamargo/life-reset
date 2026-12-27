@@ -289,3 +289,17 @@ input, select, textarea { font-size: 16px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .chip-btn { min-height: 40px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--muted); font: inherit; font-size: .85rem; cursor: pointer; }
 .chip-btn.on { color: var(--text); border-color: var(--corpo); background: color-mix(in srgb, var(--corpo) 16%, var(--card)); font-weight: 600; }
+
+/* Hábitos com contador */
+.habit.multi { padding: 0 10px 0 0; gap: 4px; cursor: default; }
+.habit.multi:active { transform: none; }
+.habit.multi.done .hname { text-decoration: none; }
+.hmain { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 12px 0 12px 14px; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.hstep { width: 44px; height: 44px; flex: none; border-radius: 12px; border: 1px solid var(--line); background: var(--bg2); color: var(--text); font-size: 1.2rem; cursor: pointer; }
+.hstep:disabled { opacity: .3; }
+.habit.multi.done .hstep.plus { background: var(--c); border-color: var(--c); color: #0f1117; }
+.hcount { min-width: 32px; text-align: center; font-weight: 700; }
+.multi-opt { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: .9rem; cursor: pointer; }
+.multi-opt input { width: 20px; height: 20px; accent-color: var(--accent2); }
+.hl-row button[data-act=multi] { opacity: .3; filter: grayscale(1); }
+.hl-row button[data-act=multi].on { opacity: 1; filter: none; }

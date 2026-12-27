@@ -148,6 +148,7 @@
     <section id="tab-settings" class="tab">
       <div class="card">
         <h2>Hábitos</h2>
+        <p class="muted">Toque em 🔁 para ligar ou desligar o contador de um hábito.</p>
         <div id="habitList"></div>
         <form id="habitForm" class="habit-form">
           <input id="hfIcon" type="text" maxlength="4" placeholder="🙂" aria-label="Ícone" />
@@ -158,6 +159,7 @@
             <option value="20" selected>Médio · 20 XP</option>
             <option value="30">Difícil · 30 XP</option>
           </select>
+          <label class="multi-opt"><input id="hfMulti" type="checkbox" /> 🔁 Posso marcar várias vezes por dia</label>
           <button class="btn primary" type="submit">Adicionar</button>
         </form>
       </div>

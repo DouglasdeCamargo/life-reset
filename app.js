@@ -5,6 +5,7 @@
   'use strict';
 
   const STORAGE_KEY = 'lifeReset.v1';
+  const MAX_COUNT = 99; // limite do contador de hábitos cumulativos por dia
   const PERFECT_BONUS = 0.5; // +50% de XP em dia perfeito
 
   const ATTRS = {
@@ -18,13 +19,13 @@
     { icon: '⏰', name: 'Acordar cedo (sem soneca)',       attr: 'disciplina', xp: 20 },
     { icon: '🛏️', name: 'Arrumar a cama',                  attr: 'disciplina', xp: 10 },
     { icon: '💧', name: 'Beber 2L de água',                 attr: 'corpo',      xp: 10 },
-    { icon: '🏋️', name: 'Treinar / exercício (30 min)',     attr: 'corpo',      xp: 30 },
+    { icon: '🏋️', name: 'Treinar / exercício (30 min)',     attr: 'corpo',      xp: 30, multi: true },
     { icon: '🥗', name: 'Comer limpo (sem ultraprocessados)', attr: 'corpo',    xp: 20 },
     { icon: '☀️', name: 'Pegar sol / caminhar ao ar livre', attr: 'corpo',      xp: 10 },
-    { icon: '📚', name: 'Ler 10 páginas',                   attr: 'mente',      xp: 20 },
-    { icon: '🎯', name: 'Bloco de trabalho focado (90 min)', attr: 'mente',     xp: 30 },
+    { icon: '📚', name: 'Ler 10 páginas',                   attr: 'mente',      xp: 20, multi: true },
+    { icon: '🎯', name: 'Bloco de trabalho focado (90 min)', attr: 'mente',     xp: 30, multi: true },
     { icon: '📵', name: 'Sem redes sociais até o meio-dia', attr: 'disciplina', xp: 20 },
-    { icon: '🧘', name: 'Meditar (10 min)',                 attr: 'alma',       xp: 20 },
+    { icon: '🧘', name: 'Meditar (10 min)',                 attr: 'alma',       xp: 20, multi: true },
     { icon: '📝', name: 'Escrever no diário',               attr: 'alma',       xp: 10 },
     { icon: '🙏', name: 'Gratidão: 3 coisas',               attr: 'alma',       xp: 10 },
     { icon: '😴', name: 'Dormir antes das 23h',             attr: 'disciplina', xp: 20 },
@@ -74,6 +75,7 @@
       successThreshold: 0.7,
       habits: DEFAULT_HABITS.map((h) => ({ ...h, id: uid(), archived: false })),
       log: {},            // { 'YYYY-MM-DD': [habitId, ...] }
+      counts: {},         // { 'YYYY-MM-DD': { habitId: vezes } }, só quando vezes > 1
       journal: {},        // { 'YYYY-MM-DD': 'texto' }
       vision: '', antiVision: '', mission: '',
       unlocked: {},       // { achievementId: 'YYYY-MM-DD' }
@@ -82,11 +84,20 @@
     };
   }
 
+  // Completa dados salvos por versões anteriores. Hábitos padrão que hoje são
+  // cumulativos ganham o contador, a menos que a pessoa já tenha escolhido.
+  function upgrade(data) {
+    const s = { ...freshState(), ...data };
+    const multiNames = new Set(DEFAULT_HABITS.filter((h) => h.multi).map((h) => h.name));
+    for (const h of s.habits) if (h.multi === undefined) h.multi = multiNames.has(h.name);
+    return s;
+  }
+
   function load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return freshState();
-      return { ...freshState(), ...JSON.parse(raw) };
+      return upgrade(JSON.parse(raw));
     } catch {
       return freshState();
     }
@@ -125,6 +136,26 @@
     return state.habits.filter((h) => (!h.created || h.created <= k) && (!h.archived || (h.archivedOn && h.archivedOn > k)));
   }
 
+  // Quantas vezes o hábito foi feito no dia (0 se não foi)
+  function habitCount(k, id) {
+    return (state.log[k] || []).includes(id) ? (state.counts[k]?.[id] || 1) : 0;
+  }
+
+  function setHabitCount(k, id, n) {
+    const ids = (state.log[k] || []).filter((x) => x !== id);
+    if (n > 0) ids.push(id);
+    if (ids.length) state.log[k] = ids; else delete state.log[k];
+    const c = { ...state.counts[k] };
+    if (n > 1) c[id] = n; else delete c[id];
+    if (Object.keys(c).length) state.counts[k] = c; else delete state.counts[k];
+  }
+
+  // "Ler 10 páginas" feito 3 vezes → "30 páginas"
+  function countTotal(name, n) {
+    const m = name.match(/(\d+(?:[.,]\d+)?)\s*(\p{L}+)/u);
+    return m ? `${(Number(m[1].replace(',', '.')) * n).toLocaleString('pt-BR')} ${m[2]}` : '';
+  }
+
   function dayInfo(k) {
     const habits = habitsForDay(k);
     const done = (state.log[k] || []).filter((id) => habits.some((h) => h.id === id));
@@ -132,7 +163,9 @@
     const pct = total ? done.length / total : 0;
     const base = done.reduce((s, id) => s + (habitById(id)?.xp || 0), 0);
     const perfect = total > 0 && done.length === total;
-    const xp = Math.round(base * (perfect ? 1 + PERFECT_BONUS : 1));
+    // repetições extras valem o XP normal; o bônus de dia perfeito só conta a primeira
+    const extra = done.reduce((s, id) => s + (habitById(id)?.xp || 0) * (habitCount(k, id) - 1), 0);
+    const xp = Math.round(base * (perfect ? 1 + PERFECT_BONUS : 1)) + extra;
     return { habits, done, total, pct, xp, perfect, success: total > 0 && pct >= state.successThreshold };
   }
 
@@ -150,7 +183,7 @@
       if (info.success) successDays++;
       for (const id of info.done) {
         const h = habitById(id);
-        if (h && attrXp[h.attr] !== undefined) attrXp[h.attr] += h.xp;
+        if (h && attrXp[h.attr] !== undefined) attrXp[h.attr] += h.xp * habitCount(k, id);
       }
     }
     const workouts = (state.workouts || []).length;
@@ -308,6 +341,18 @@
       return `<div class="group-title"><span class="dot" style="background:${a.color}"></span>${a.icon} ${a.label}</div>` +
         hs.map((h) => {
           const st = habitStreak(h.id);
+          const n = habitCount(k, h.id);
+          if (h.multi) {
+            const total = n > 1 ? countTotal(h.name, n) : '';
+            return `<div class="habit multi ${n ? 'done' : ''}" style="--c:${a.color}">
+            <button class="hmain" data-id="${h.id}" data-step="1" aria-label="${esc(h.name)}: marcar mais uma vez (${n} hoje)">
+              <span class="hicon">${esc(h.icon || '•')}</span>
+              <span class="hname">${esc(h.name)}<small><span class="xp-tag">+${h.xp * (n || 1)} XP</span>${total ? ` · ${esc(total)}` : ''}${st > 1 ? ` · 🔥 ${st} dias` : ''}</small></span>
+            </button>
+            ${n ? `<button class="hstep" data-id="${h.id}" data-step="-1" aria-label="${esc(h.name)}: tirar uma vez">−</button><span class="hcount">${n}×</span>` : ''}
+            <button class="hstep plus" data-id="${h.id}" data-step="1" aria-label="${esc(h.name)}: somar uma vez" ${n >= MAX_COUNT ? 'disabled' : ''}>+</button>
+          </div>`;
+          }
           return `<button class="habit ${done.has(h.id) ? 'done' : ''}" data-id="${h.id}" style="--c:${a.color}">
             <span class="hicon">${esc(h.icon || '•')}</span>
             <span class="hname">${esc(h.name)}<small><span class="xp-tag">+${h.xp} XP</span>${st > 1 ? ` · 🔥 ${st} dias` : ''}</small></span>
@@ -408,7 +453,8 @@
     $('#habitList').innerHTML = sorted.map((h) => `
       <div class="hl-row ${h.archived ? 'archived' : ''}" data-id="${h.id}">
         <span>${esc(h.icon)}</span>
-        <span class="hl-name">${esc(h.name)}<small class="muted">${ATTRS[h.attr]?.label || ''} · ${h.xp} XP${h.archived ? ' · arquivado' : ''}</small></span>
+        <span class="hl-name">${esc(h.name)}<small class="muted">${ATTRS[h.attr]?.label || ''} · ${h.xp} XP${h.multi ? ' · com contador' : ''}${h.archived ? ' · arquivado' : ''}</small></span>
+        <button data-act="multi" class="${h.multi ? 'on' : ''}" aria-pressed="${!!h.multi}" aria-label="Contador" title="Contador: marcar várias vezes por dia">🔁</button>
         <button data-act="edit" title="Renomear">✏️</button>
         <button data-act="archive" title="${h.archived ? 'Reativar' : 'Arquivar'}">${h.archived ? '♻️' : '📦'}</button>
         <button data-act="delete" title="Excluir">🗑️</button>
@@ -431,14 +477,13 @@
     }
   }
 
-  function toggleHabit(id, evt) {
+  // step: +1 ou -1 no contador; sem step, marca ou desmarca
+  function toggleHabit(id, evt, step = 0) {
     const k = viewDay;
     const beforeInfo = dayInfo(k);
     const beforeLevel = levelFromXp(totals().xp).level;
-    const set = new Set(state.log[k] || []);
-    if (set.has(id)) set.delete(id); else set.add(id);
-    state.log[k] = [...set];
-    if (!state.log[k].length) delete state.log[k];
+    const n = habitCount(k, id);
+    setHabitCount(k, id, step ? Math.max(0, Math.min(MAX_COUNT, n + step)) : (n ? 0 : 1));
 
     const afterInfo = dayInfo(k);
     const afterLevel = levelFromXp(totals().xp).level;
@@ -473,8 +518,8 @@
 
     // hábitos de hoje
     $('#habitGroups').addEventListener('click', (e) => {
-      const btn = e.target.closest('.habit');
-      if (btn) toggleHabit(btn.dataset.id, e);
+      const btn = e.target.closest('button[data-id]');
+      if (btn) toggleHabit(btn.dataset.id, e, Number(btn.dataset.step || 0));
     });
 
     // navegação de dias
@@ -508,9 +553,9 @@
       if (!name) return;
       state.habits.push({
         id: uid(), name, icon: $('#hfIcon').value.trim() || '⭐',
-        attr: $('#hfAttr').value, xp: Number($('#hfXp').value), created: todayKey(), archived: false,
+        attr: $('#hfAttr').value, xp: Number($('#hfXp').value), multi: $('#hfMulti').checked, created: todayKey(), archived: false,
       });
-      $('#hfName').value = ''; $('#hfIcon').value = '';
+      $('#hfName').value = ''; $('#hfIcon').value = ''; $('#hfMulti').checked = false;
       save(); renderAll();
     });
 
@@ -524,16 +569,16 @@
         if (!r) return;
         if (r[0].trim()) h.name = r[0].trim();
         if (r[1].trim()) h.icon = r[1].trim();
+      } else if (b.dataset.act === 'multi') {
+        h.multi = !h.multi;
+        toast('🔁', h.multi ? 'Contador ligado' : 'Contador desligado', h.name);
       } else if (b.dataset.act === 'archive') {
         h.archived = !h.archived;
         h.archivedOn = h.archived ? todayKey() : undefined;
       } else if (b.dataset.act === 'delete') {
         if (!await modal({ title: `Excluir "${h.name}"?`, text: 'O XP ganho com ele será removido. Para manter o histórico, prefira arquivar.', ok: 'Excluir', danger: true })) return;
         state.habits = state.habits.filter((x) => x.id !== id);
-        for (const k of Object.keys(state.log)) {
-          state.log[k] = state.log[k].filter((x) => x !== id);
-          if (!state.log[k].length) delete state.log[k];
-        }
+        for (const k of Object.keys(state.log)) setHabitCount(k, id, 0);
       }
       save(); renderAll();
     });
@@ -968,7 +1013,7 @@
     try {
       const data = JSON.parse(txt);
       if (!Array.isArray(data.habits) || typeof data.log !== 'object') throw new Error('formato');
-      state = { ...freshState(), ...data };
+      state = upgrade(data);
       save(); renderAll(); renderVision();
       toast('✅', 'Backup importado', `${state.habits.length} hábitos carregados`);
     } catch {
