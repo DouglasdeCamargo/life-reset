@@ -654,31 +654,94 @@
   // Academia: progressão por carga (bateu a meta 2x → aumenta o peso)
   const LOAD = (id, icon, name, target, start, inc, tip, q) => ({ id, icon, name, type: 'load', target, start, inc, tip, q });
   TRACKS.push(
-    LOAD('agachamento', '🦵', 'Agachamento livre', '3 × 8–10', 20, 5, 'Barra nas costas (trapézio), pés na largura dos ombros, desça até a coxa ficar paralela ao chão. Joelhos acompanham a ponta dos pés.', 'agachamento livre com barra técnica'),
+    // peito
     LOAD('supino', '🏋️', 'Supino reto', '3 × 8–10', 20, 2.5, 'Escápulas juntas e apoiadas no banco, pés firmes no chão. Barra desce até o meio do peito, cotovelos a ~45°.', 'supino reto técnica correta'),
-    LOAD('desenvolvimento', '🙆', 'Desenvolvimento (ombro)', '3 × 8–10', 10, 2.5, 'Com barra ou halteres, em pé ou sentado. Abdômen firme, empurre acima da cabeça sem arquear a lombar.', 'desenvolvimento ombro técnica'),
-    LOAD('triceps', '💪', 'Tríceps na polia', '3 × 12', 10, 2.5, 'Cotovelos colados ao corpo, só o antebraço se move. Estenda tudo no final.', 'tríceps na polia técnica'),
-    LOAD('terra', '🏗️', 'Levantamento terra romeno', '3 × 8', 20, 5, 'Joelhos levemente dobrados, leve o quadril para trás com a coluna reta. A barra desliza rente às pernas.', 'levantamento terra romeno técnica'),
+    LOAD('supinoinc', '🏋️', 'Supino inclinado com halteres', '3 × 10', 10, 2, 'Banco a 30–45°. Desça os halteres até a linha do peito e suba juntando levemente no alto.', 'supino inclinado com halteres técnica'),
+    LOAD('crucifixo', '🦋', 'Crucifixo (halteres ou peck deck)', '3 × 12', 8, 2, 'Cotovelos levemente dobrados e fixos, abra até sentir alongar o peito. Movimento de abraço.', 'crucifixo peito técnica'),
+    LOAD('crossover', '✖️', 'Crossover na polia', '3 × 12–15', 10, 2.5, 'Passo à frente, tronco levemente inclinado, junte as mãos à frente do corpo apertando o peito.', 'crossover polia técnica'),
+    // costas
     LOAD('puxada', '🧗', 'Puxada frontal', '3 × 10', 25, 5, 'Peito aberto, puxe a barra até a parte de cima do peito, levando os cotovelos para baixo.', 'puxada frontal técnica correta'),
-    LOAD('remada', '🚣', 'Remada (curvada ou baixa)', '3 × 10', 20, 2.5, 'Coluna neutra, puxe em direção ao umbigo juntando as escápulas. Sem dar tranco.', 'remada curvada técnica'),
+    LOAD('remada', '🚣', 'Remada curvada', '3 × 10', 20, 2.5, 'Tronco inclinado a ~45°, coluna neutra. Puxe a barra em direção ao umbigo juntando as escápulas.', 'remada curvada técnica'),
+    LOAD('remadabaixa', '🚣', 'Remada baixa (polia)', '3 × 12', 25, 5, 'Sentado, coluna ereta. Puxe o triângulo até o abdômen, sem jogar o tronco para trás.', 'remada baixa triângulo técnica'),
+    LOAD('serrote', '🪚', 'Remada unilateral (serrote)', '3 × 10 por lado', 12, 2, 'Joelho e mão apoiados no banco. Puxe o halter em direção ao quadril, cotovelo rente ao corpo.', 'remada unilateral serrote técnica'),
+    LOAD('pulldown', '⬇️', 'Pulldown braço estendido', '3 × 12', 15, 2.5, 'Braços quase retos, puxe a barra da polia alta até as coxas usando as costas.', 'pulldown braço estendido polia'),
+    LOAD('terra', '🏗️', 'Levantamento terra romeno', '3 × 8', 20, 5, 'Joelhos levemente dobrados, leve o quadril para trás com a coluna reta. A barra desliza rente às pernas.', 'levantamento terra romeno técnica'),
+    // pernas
+    LOAD('agachamento', '🦵', 'Agachamento livre', '3 × 8–10', 20, 5, 'Barra nas costas (trapézio), pés na largura dos ombros, desça até a coxa ficar paralela ao chão. Joelhos acompanham a ponta dos pés.', 'agachamento livre com barra técnica'),
+    LOAD('legpress', '🦿', 'Leg press', '3 × 10–12', 40, 10, 'Pés na largura dos ombros, desça até 90° nos joelhos sem tirar a lombar do encosto. Não trave os joelhos.', 'leg press 45 técnica correta'),
+    LOAD('extensora', '🦵', 'Cadeira extensora', '3 × 12', 20, 5, 'Estenda totalmente os joelhos e segure 1 s no alto. Desça devagar.', 'cadeira extensora técnica'),
+    LOAD('flexora', '🦵', 'Mesa flexora', '3 × 12', 15, 5, 'Quadril colado no banco, puxe os calcanhares em direção ao glúteo.', 'mesa flexora técnica'),
+    LOAD('bulgaro', '🦵', 'Búlgaro com halteres', '3 × 10 por perna', 6, 2, 'Pé de trás no banco, desça reto até o joelho de trás quase tocar o chão.', 'agachamento búlgaro halteres técnica'),
+    LOAD('panturrilha', '🦶', 'Panturrilha em pé', '4 × 15', 20, 5, 'Suba na ponta dos pés o mais alto possível, segure 1 s e desça alongando bem.', 'panturrilha em pé técnica'),
+    // ombros
+    LOAD('desenvolvimento', '🙆', 'Desenvolvimento (ombro)', '3 × 8–10', 10, 2.5, 'Com barra ou halteres, em pé ou sentado. Abdômen firme, empurre acima da cabeça sem arquear a lombar.', 'desenvolvimento ombro técnica'),
+    LOAD('lateral', '🙆', 'Elevação lateral', '3 × 12–15', 4, 1, 'Cotovelos levemente dobrados, suba os halteres até a altura dos ombros. Sem roubar com o tronco.', 'elevação lateral técnica correta'),
+    LOAD('facepull', '🎯', 'Face pull', '3 × 15', 10, 2.5, 'Corda na polia alta, puxe em direção ao rosto abrindo os cotovelos. Ótimo para a saúde dos ombros.', 'face pull técnica'),
+    LOAD('crucinv', '🦅', 'Crucifixo inverso', '3 × 12', 4, 1, 'Tronco inclinado, abra os braços para os lados apertando a parte de trás do ombro.', 'crucifixo inverso deltoide posterior'),
+    // braços
     LOAD('rosca', '💪', 'Rosca direta', '3 × 12', 10, 2.5, 'Cotovelos parados ao lado do corpo, sem balançar o tronco. Desça devagar.', 'rosca direta técnica correta'),
+    LOAD('martelo', '🔨', 'Rosca martelo', '3 × 12', 8, 2, 'Pegada neutra (palmas uma de frente para a outra). Trabalha bíceps e antebraço.', 'rosca martelo técnica'),
+    LOAD('triceps', '💪', 'Tríceps na polia', '3 × 12', 10, 2.5, 'Cotovelos colados ao corpo, só o antebraço se move. Estenda tudo no final.', 'tríceps na polia técnica'),
+    LOAD('frances', '💪', 'Tríceps francês', '3 × 12', 8, 2, 'Halter atrás da cabeça, cotovelos apontando para cima e parados. Estenda os braços.', 'tríceps francês halter técnica'),
+    // abdômen
+    LOAD('abdpolia', '🧱', 'Abdominal na polia', '3 × 15', 15, 2.5, 'Ajoelhado, corda atrás da cabeça. Enrole o tronco levando os cotovelos aos joelhos.', 'abdominal na polia técnica'),
   );
 
+  // Divisões de academia (cada dia é uma lista de exercícios)
+  const GYM_SPLITS = {
+    fullbody: { name: 'Full body', goal: 3, desc: 'Corpo todo em cada treino, alternando A e B. Ótimo para iniciantes e quem treina 3x por semana.',
+      days: [
+        { name: 'Full body A', tracks: ['agachamento', 'supino', 'remada', 'desenvolvimento', 'core'] },
+        { name: 'Full body B', tracks: ['terra', 'legpress', 'puxada', 'supinoinc', 'lateral', 'core'] },
+      ] },
+    upperlower: { name: 'Superior / Inferior', goal: 4, desc: 'Um dia de parte de cima, outro de pernas. Faça 4x por semana: superior, inferior, descanso, repete.',
+      days: [
+        { name: 'Superiores', tracks: ['supino', 'remada', 'desenvolvimento', 'puxada', 'rosca', 'triceps'] },
+        { name: 'Inferiores', tracks: ['agachamento', 'terra', 'legpress', 'flexora', 'panturrilha', 'core'] },
+      ] },
+    abc: { name: 'ABC', goal: 3, desc: 'Clássico de academia: A peito e tríceps, B costas e bíceps, C pernas e ombros. 3x ou 6x por semana.',
+      days: [
+        { name: 'A · Peito e tríceps', tracks: ['supino', 'supinoinc', 'crucifixo', 'triceps', 'frances'] },
+        { name: 'B · Costas e bíceps', tracks: ['puxada', 'remada', 'remadabaixa', 'serrote', 'rosca', 'martelo'] },
+        { name: 'C · Pernas e ombros', tracks: ['agachamento', 'legpress', 'extensora', 'flexora', 'desenvolvimento', 'lateral'] },
+      ] },
+    ppl: { name: 'Push / Pull / Legs', goal: 3, desc: 'Empurrar (peito, ombro, tríceps), puxar (costas, bíceps) e pernas. Faça 3x, ou 6x para mais volume.',
+      days: [
+        { name: 'Push · empurrar', tracks: ['supino', 'supinoinc', 'desenvolvimento', 'lateral', 'triceps', 'frances'] },
+        { name: 'Pull · puxar', tracks: ['puxada', 'remada', 'remadabaixa', 'facepull', 'rosca', 'martelo'] },
+        { name: 'Legs · pernas', tracks: ['agachamento', 'terra', 'legpress', 'extensora', 'flexora', 'panturrilha'] },
+      ] },
+    grupos: { name: 'Por grupo muscular', goal: 4, desc: 'Escolha o grupo que quer treinar hoje e siga a sugestão de treino.',
+      days: [
+        { name: 'Peito', tracks: ['supino', 'supinoinc', 'crucifixo', 'crossover'] },
+        { name: 'Costas', tracks: ['puxada', 'remada', 'remadabaixa', 'serrote', 'pulldown'] },
+        { name: 'Pernas', tracks: ['agachamento', 'legpress', 'extensora', 'flexora', 'bulgaro', 'panturrilha'] },
+        { name: 'Ombros', tracks: ['desenvolvimento', 'lateral', 'crucinv', 'facepull'] },
+        { name: 'Braços', tracks: ['rosca', 'martelo', 'triceps', 'frances'] },
+        { name: 'Abdômen', tracks: ['core', 'abdpolia'] },
+      ] },
+  };
+
+  const HYBRID = {
+    calistenia: { name: 'Calistenia + corrida', goal: 4, desc: 'Alterna dias de força com o peso do corpo e dias de corrida.',
+      days: [
+        { name: 'Força (calistenia)', tracks: ['barra', 'flexao', 'pernas', 'core'] },
+        { name: 'Corrida', tracks: ['corrida', 'core'] },
+      ] },
+    academia: { name: 'Academia + corrida', goal: 4, desc: 'Superiores, corrida, inferiores, corrida. Força e resistência na mesma semana.',
+      days: [
+        { name: 'Academia · superiores', tracks: ['supino', 'remada', 'desenvolvimento', 'puxada', 'triceps'] },
+        { name: 'Corrida 1', tracks: ['corrida', 'core'] },
+        { name: 'Academia · inferiores', tracks: ['agachamento', 'terra', 'legpress', 'panturrilha'] },
+        { name: 'Corrida 2', tracks: ['corrida', 'core'] },
+      ] },
+  };
+
   const PROGRAMS = {
-    calistenia: { name: 'Calistenia', icon: '🤸', goal: 3, desc: 'Só com o peso do corpo: barra, flexão, paralelas, pernas e abdômen. Dá para treinar em casa ou na praça.',
-      days: [{ name: 'Corpo todo', tracks: ['barra', 'flexao', 'paralela', 'pernas', 'core'] }] },
-    academia: { name: 'Academia', icon: '🏋️', goal: 3, desc: 'Musculação alternando treino A e B. Bateu a meta de repetições em 2 treinos seguidos, o app sobe a carga.',
-      days: [
-        { name: 'Treino A · empurrar e pernas', tracks: ['agachamento', 'supino', 'desenvolvimento', 'triceps', 'core'] },
-        { name: 'Treino B · puxar e posterior', tracks: ['terra', 'puxada', 'remada', 'rosca', 'core'] },
-      ] },
-    corrida: { name: 'Corrida', icon: '🏃', goal: 3, desc: 'Do zero aos 10 km, alternando corrida e caminhada até correr sem parar. Inclui abdômen para proteger a lombar.',
-      days: [{ name: 'Corrida', tracks: ['corrida', 'core'] }] },
-    hibrido: { name: 'Híbrido', icon: '⚡', goal: 4, desc: 'Força e resistência: alterna dias de calistenia com dias de corrida.',
-      days: [
-        { name: 'Dia de força', tracks: ['barra', 'flexao', 'pernas', 'core'] },
-        { name: 'Dia de corrida', tracks: ['corrida', 'core'] },
-      ] },
+    calistenia: { name: 'Calistenia', icon: '🤸' },
+    academia: { name: 'Academia', icon: '🏋️' },
+    corrida: { name: 'Corrida', icon: '🏃' },
+    hibrido: { name: 'Híbrido', icon: '⚡' },
   };
 
   const TIPS = {
@@ -693,6 +756,7 @@
       ['⏱️ Descanso entre séries', '1–2 min nos exercícios fáceis e 2–3 min em barra e paralelas. Um dia de folga entre os treinos.', 'descanso entre séries calistenia'],
     ],
     academia: [
+      ['🗓️ Qual divisão escolher?', 'Treina 3x por semana? Full body, ABC ou Push/Pull/Legs. 4x? Superior/Inferior. 6x? ABC ou PPL duas vezes. Quer focar num músculo específico? Use "Por grupo muscular".', 'divisão de treino abc ppl full body qual escolher'],
       ['⚖️ Escolhendo a carga', 'Comece leve para aprender a técnica. A carga certa é aquela em que as últimas 2 repetições são difíceis, mas saem com boa forma.', 'como escolher a carga na musculação'],
       ['⏱️ Descanso entre séries', '2–3 min nos exercícios grandes (agachamento, supino, terra) e 1–2 min nos menores.', 'tempo de descanso musculação'],
       ['🙋 Peça ajuda', 'Na dúvida sobre um aparelho ou técnica, peça ao professor da academia. Para supino pesado, use alguém de apoio.', 'musculação para iniciantes primeiro dia'],
@@ -703,16 +767,29 @@
       ['🥿 Tênis', 'Use um tênis confortável de corrida e troque a cada 600–800 km.', 'como escolher tênis de corrida'],
     ],
   };
-  TIPS.hibrido = [...TIPS.calistenia.slice(0, 1), ...TIPS.corrida.slice(0, 2)];
+  TIPS.hibrido = [['🔀 Força e corrida juntas', 'Evite correr forte no dia seguinte a um treino pesado de pernas. Se fizer os dois no mesmo dia, faça a força primeiro.', 'treino concorrente musculação e corrida'], ...TIPS.corrida.slice(0, 2)];
 
   function trainingState() {
     if (!state.training) state.training = {};
     const tr = state.training;
     tr.levels ||= {}; tr.hits ||= {}; tr.loads ||= {};
     if (!PROGRAMS[tr.program]) tr.program = 'calistenia';
+    if (!GYM_SPLITS[tr.split]) tr.split = 'fullbody';
+    if (!HYBRID[tr.hybrid]) tr.hybrid = 'calistenia';
     if (!state.workouts) state.workouts = [];
     return tr;
   }
+
+  // Plano em uso: { key, name, goal, desc, days }
+  function planFor(program, tr = trainingState()) {
+    if (program === 'calistenia') return { key: 'calistenia', name: 'Calistenia', goal: 3, desc: 'Só com o peso do corpo: barra, flexão, paralelas, pernas e abdômen. Dá para treinar em casa ou na praça.', days: [{ name: 'Corpo todo', tracks: ['barra', 'flexao', 'paralela', 'pernas', 'core'] }] };
+    if (program === 'corrida') return { key: 'corrida', name: 'Corrida', goal: 3, desc: 'Do zero aos 10 km, alternando corrida e caminhada até correr sem parar. Inclui abdômen para proteger a lombar.', days: [{ name: 'Corrida', tracks: ['corrida', 'core'] }] };
+    if (program === 'academia') return { key: `academia:${tr.split}`, ...GYM_SPLITS[tr.split] };
+    return { key: `hibrido:${tr.hybrid}`, ...HYBRID[tr.hybrid] };
+  }
+  // treinos antigos (sem "plan") pertencem ao plano padrão do programa
+  const workoutPlanKey = (w) => w.plan || ({ academia: 'academia:fullbody', hibrido: 'hibrido:calistenia' }[w.program] || w.program || 'calistenia');
+
   const trackById = (id) => TRACKS.find((t) => t.id === id);
   const trackLevel = (id) => Math.min(trainingState().levels[id] || 0, (trackById(id).steps?.length || 1) - 1);
   const trackLoad = (id) => trainingState().loads[id] ?? trackById(id).start;
@@ -724,13 +801,10 @@
   let sessionHits = {};
   let dayOverride = null;
 
-  // Qual dia do programa é hoje (alterna A/B pelo número de treinos feitos nesse programa)
-  function currentDay() {
-    const tr = trainingState(), p = PROGRAMS[tr.program];
-    const done = todayWorkout();
-    if (done && done.program === tr.program && done.day != null) return done.day;
-    if (dayOverride != null) return dayOverride % p.days.length;
-    return state.workouts.filter((w) => (w.program || 'calistenia') === tr.program).length % p.days.length;
+  // Qual dia do plano é hoje: segue a ordem dos treinos feitos nesse plano, a menos que a pessoa escolha outro
+  function currentDay(plan) {
+    if (dayOverride != null) return dayOverride % plan.days.length;
+    return state.workouts.filter((w) => workoutPlanKey(w) === plan.key).length % plan.days.length;
   }
 
   function exerciseCard(t, done) {
@@ -761,26 +835,46 @@
     </div>`;
   }
 
+  const chips = (items, attr, cur) => items.map(([id, label]) =>
+    `<button class="chip-btn ${id === cur ? 'on' : ''}" ${attr}="${id}" aria-pressed="${id === cur}">${esc(label)}</button>`).join('');
+
   function renderTraining() {
-    const tr = trainingState(), p = PROGRAMS[tr.program];
+    const tr = trainingState(), plan = planFor(tr.program);
     const done = todayWorkout();
     const week = workoutsThisWeek();
 
     $('#programPick').innerHTML = Object.entries(PROGRAMS).map(([id, x]) =>
       `<button class="prog ${id === tr.program ? 'on' : ''}" data-prog="${id}" aria-pressed="${id === tr.program}"><span>${x.icon}</span>${x.name}</button>`).join('');
-    $('#programTitle').textContent = `${p.icon} ${p.name} · ${p.goal} treinos por semana`;
-    $('#programDesc').textContent = p.desc;
-    $('#trainWeek').textContent = `${week}/${p.goal}`;
-    $('#trainTotal').textContent = state.workouts.length;
-    $('#trainWeekFill').style.width = `${Math.min(1, week / p.goal) * 100}%`;
 
-    // treino de hoje feito em outro programa: mostra o que foi feito
-    const dayIdx = currentDay();
-    const doneOther = done && (done.program || 'calistenia') !== tr.program;
-    const dp = doneOther ? PROGRAMS[done.program || 'calistenia'] : p;
-    const day = dp.days[doneOther ? (done.day || 0) : dayIdx];
-    $('#dayTitle').textContent = `Hoje: ${day.name}${doneOther ? ` (${dp.name})` : ''}`;
-    $('#switchDay').hidden = !!done || p.days.length < 2;
+    // escolha da divisão (academia) ou do tipo de força (híbrido)
+    const sub = tr.program === 'academia'
+      ? `<small class="muted">Divisão</small><div class="chips">${chips(Object.entries(GYM_SPLITS).map(([k, v]) => [k, v.name]), 'data-split', tr.split)}</div>`
+      : tr.program === 'hibrido'
+        ? `<small class="muted">Força com</small><div class="chips">${chips([['calistenia', '🤸 Calistenia'], ['academia', '🏋️ Academia']], 'data-hybrid', tr.hybrid)}</div>`
+        : '';
+    $('#subPick').innerHTML = sub;
+    $('#subPick').hidden = !sub;
+
+    $('#programTitle').textContent = `${PROGRAMS[tr.program].icon} ${plan.name} · ${plan.goal} treinos por semana`;
+    $('#programDesc').textContent = plan.desc;
+    $('#trainWeek').textContent = `${week}/${plan.goal}`;
+    $('#trainTotal').textContent = state.workouts.length;
+    $('#trainWeekFill').style.width = `${Math.min(1, week / plan.goal) * 100}%`;
+
+    let day, title;
+    if (done) {
+      // mostra o treino que foi feito hoje, mesmo que tenha sido em outro plano
+      day = { name: done.dayName || 'Treino', tracks: Object.keys(done.results || {}).filter(trackById) };
+      title = `Hoje: ${day.name}`;
+      $('#dayPick').hidden = true;
+    } else {
+      const idx = currentDay(plan);
+      day = plan.days[idx];
+      title = `Hoje: ${day.name}`;
+      $('#dayPick').hidden = plan.days.length < 2;
+      $('#dayPick').innerHTML = chips(plan.days.map((d, i) => [String(i), d.name]), 'data-day', String(idx));
+    }
+    $('#dayTitle').textContent = title;
     $('#trainList').innerHTML = day.tracks.map((id) => exerciseCard(trackById(id), done)).join('');
 
     $('#finishWorkout').hidden = !!done;
@@ -790,10 +884,9 @@
     const hist = [...state.workouts].reverse().slice(0, 8);
     $('#trainHistory').innerHTML = hist.length
       ? hist.map((w) => {
-          const wp = PROGRAMS[w.program || 'calistenia'];
-          const wd = wp.days[w.day || 0];
+          const wp = PROGRAMS[w.program || 'calistenia'] || PROGRAMS.calistenia;
           const r = Object.values(w.results || {});
-          return `<div class="hs-row"><span>${wp.icon} ${esc(fmtDate(w.date))}<small class="muted"> · ${esc(wd.name)}</small></span><span>${r.filter(Boolean).length}/${r.length} metas</span></div>`;
+          return `<div class="hs-row"><span>${wp.icon} ${esc(fmtDate(w.date))}${w.dayName ? `<small class="muted"> · ${esc(w.dayName)}</small>` : ''}</span><span>${r.filter(Boolean).length}/${r.length} metas</span></div>`;
         }).join('')
       : '<p class="muted">Nenhum treino ainda. O primeiro é o mais importante. 💪</p>';
 
@@ -803,11 +896,11 @@
 
   function finishWorkout() {
     if (todayWorkout()) return;
-    const tr = trainingState(), p = PROGRAMS[tr.program];
-    const dayIdx = currentDay();
+    const tr = trainingState(), plan = planFor(tr.program);
+    const dayIdx = currentDay(plan), day = plan.days[dayIdx];
     const beforeLevel = levelFromXp(totals().xp).level;
     const results = {};
-    for (const id of p.days[dayIdx].tracks) {
+    for (const id of day.tracks) {
       const t = trackById(id);
       const hit = !!sessionHits[id];
       results[id] = hit;
@@ -822,7 +915,7 @@
         toast(t.icon, `Nova progressão: ${nx.name}!`, `${t.name}: ${nx.target}`);
       }
     }
-    state.workouts.push({ date: todayKey(), program: tr.program, day: dayIdx, results });
+    state.workouts.push({ date: todayKey(), program: tr.program, plan: plan.key, day: dayIdx, dayName: day.name, results });
     sessionHits = {}; dayOverride = null;
     confetti();
     toast('🏋️', 'Treino concluído!', `+${WORKOUT_XP} XP em Corpo`);
@@ -832,14 +925,20 @@
   }
 
   function bindTraining() {
+    const reset = () => { sessionHits = {}; dayOverride = null; save(); renderTraining(); };
     $('#programPick').addEventListener('click', (e) => {
       const b = e.target.closest('[data-prog]'); if (!b) return;
-      trainingState().program = b.dataset.prog;
-      sessionHits = {}; dayOverride = null;
-      save(); renderTraining();
+      trainingState().program = b.dataset.prog; reset();
     });
-    $('#switchDay').addEventListener('click', () => {
-      dayOverride = currentDay() + 1; sessionHits = {};
+    $('#subPick').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-split],[data-hybrid]'); if (!b) return;
+      if (b.dataset.split) trainingState().split = b.dataset.split;
+      else trainingState().hybrid = b.dataset.hybrid;
+      reset();
+    });
+    $('#dayPick').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-day]'); if (!b) return;
+      dayOverride = Number(b.dataset.day); sessionHits = {};
       renderTraining();
     });
     $('#trainList').addEventListener('click', (e) => {
@@ -860,7 +959,7 @@
       const w = todayWorkout(); if (!w) return;
       if (!await modal({ title: 'Desfazer treino de hoje?', text: 'O XP do treino será removido. Os níveis e cargas continuam como estão.', ok: 'Desfazer' })) return;
       state.workouts = state.workouts.filter((x) => x !== w);
-      if ((w.program || 'calistenia') === trainingState().program) { sessionHits = { ...w.results }; dayOverride = w.day || 0; }
+      if (workoutPlanKey(w) === planFor(trainingState().program).key) { sessionHits = { ...w.results }; dayOverride = w.day || 0; }
       save(); renderAll();
     });
   }

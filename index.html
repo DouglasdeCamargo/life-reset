@@ -89,13 +89,15 @@
     <!-- TREINO -->
     <section id="tab-training" class="tab">
       <div class="prog-pick" id="programPick" role="group" aria-label="Tipo de treino"></div>
+      <div class="sub-pick" id="subPick" hidden></div>
       <div class="card train-head">
         <h2 id="programTitle">Calistenia</h2>
         <p class="muted" id="programDesc"></p>
         <div class="xpbar"><div class="xpfill" id="trainWeekFill"></div></div>
         <small>Esta semana: <b id="trainWeek">0/3</b> · Total: <b id="trainTotal">0</b> treinos</small>
       </div>
-      <div class="day-row"><h2 id="dayTitle">Hoje</h2><button class="btn" id="switchDay">Trocar treino ⇄</button></div>
+      <div class="day-row"><h2 id="dayTitle">Hoje</h2></div>
+      <div class="chips" id="dayPick" role="group" aria-label="Treino do dia"></div>
       <div id="trainList"></div>
       <button class="btn primary wide" id="finishWorkout">Concluir treino de hoje</button>
       <div class="card done-card" id="workoutDone" hidden>✅ Treino de hoje concluído! Descanse amanhã e volte mais forte. <button class="btn" id="undoWorkout">Desfazer</button></div>

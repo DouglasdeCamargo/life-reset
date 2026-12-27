@@ -282,4 +282,10 @@ input, select, textarea { font-size: 16px; }
 .prog.on { color: var(--text); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--card)); font-weight: 600; }
 .day-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 2px 10px; }
 .day-row h2 { margin: 0; }
-#switchDay { white-space: nowrap; flex: none; }
+
+
+.sub-pick { margin-bottom: 12px; }
+.sub-pick small { display: block; margin: 0 2px 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.chip-btn { min-height: 40px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--muted); font: inherit; font-size: .85rem; cursor: pointer; }
+.chip-btn.on { color: var(--text); border-color: var(--corpo); background: color-mix(in srgb, var(--corpo) 16%, var(--card)); font-weight: 600; }
